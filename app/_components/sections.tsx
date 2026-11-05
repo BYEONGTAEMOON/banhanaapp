@@ -161,9 +161,15 @@ export function BenefitsSection({ title }: { title: React.ReactNode }) {
                                     {b.title}
                                 </h3>
                                 <div className="text-[15px] leading-[1.7] break-keep text-body">
+                                    {/* Phones: one "· item" per line. Larger screens: a single "a · b · c" line. */}
                                     {b.details.map(([label, bold], j) => (
-                                        <span key={label}>
-                                            {j > 0 && ' · '}
+                                        <span
+                                            key={label}
+                                            className="block pl-3 -indent-3 sm:inline sm:pl-0 sm:indent-0"
+                                        >
+                                            <span className={j === 0 ? 'sm:hidden' : undefined}>
+                                                {' · '}
+                                            </span>
                                             {label}
                                             {bold && (
                                                 <>
