@@ -1,15 +1,19 @@
 import Image from 'next/image';
 import type { PartnerCategory } from '@/lib/site-content';
 
-// Each row's item list is repeated so one half of the track is always wider than the viewport,
-// then the whole track is doubled and slid by -50% for a seamless loop.
-const REPEAT = 2;
+// One half of the track must be wider than its row (at most ~1200px), so short lists repeat.
+// The whole track is then doubled and slid by -50% for a seamless loop.
+const MIN_HALF_WIDTH = 1200;
+const MIN_ITEM_WIDTH = 150;
+// Same scroll speed on every row, whatever its length.
+const SECONDS_PER_ITEM = 4;
 
 export function Partners({ categories }: { categories: PartnerCategory[] }) {
     return (
         <div className="flex flex-col gap-6">
             {categories.filter((c) => c.items.length).map((c, row) => {
-                const items = Array.from({ length: REPEAT }, () => c.items).flat();
+                const repeat = Math.ceil(MIN_HALF_WIDTH / (c.items.length * MIN_ITEM_WIDTH));
+                const items = Array.from({ length: repeat }, () => c.items).flat();
                 return (
                     <div
                         key={c.id}
@@ -23,13 +27,13 @@ export function Partners({ categories }: { categories: PartnerCategory[] }) {
                                 {c.count}
                             </span>
                         </div>
-                        <div className="group min-w-0 flex-1 overflow-hidden mask-x-from-90% mask-x-to-100% motion-reduce:overflow-x-auto">
+                        <div className="group min-w-0 flex-1 overflow-hidden mask-x-from-90% mask-x-to-100% sm:motion-reduce:overflow-x-auto">
                             <div
-                                className={`flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none ${
+                                // Phones always auto-slide, even with reduced motion on; larger screens honour it.
+                                className={`flex w-max animate-marquee group-hover:[animation-play-state:paused] sm:motion-reduce:animate-none ${
                                     row % 2 ? '[animation-direction:reverse]' : ''
                                 }`}
-                                // Same scroll speed on every row: 8s per item (the 40s default suits 5 items).
-                                style={{ animationDuration: `${c.items.length * 8}s` }}
+                                style={{ animationDuration: `${items.length * SECONDS_PER_ITEM}s` }}
                             >
                                 {[0, 1].map((half) =>
                                     items.map((item, i) => {
