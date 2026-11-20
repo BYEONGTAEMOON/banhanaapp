@@ -204,7 +204,12 @@ export function SiteFooter() {
                         <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
                             <li>
                                 <Link href="/" className="text-petal-ink hover:text-petal-ink">
-                                    전체 박람회 일정
+                                    전체 박람회
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href="/schedule" className="text-petal-ink hover:text-petal-ink">
+                                    웨딩박람회 일정
                                 </Link>
                             </li>
                             {REGIONS.map((r) => (

@@ -15,5 +15,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         })),
     );
     const latest = regions.map((r) => r.lastModified).sort().at(-1)!;
-    return [{ url: SITE_URL, lastModified: latest, changeFrequency: 'weekly', priority: 1 }, ...regions];
+    return [
+        { url: SITE_URL, lastModified: latest, changeFrequency: 'weekly', priority: 1 },
+        { url: `${SITE_URL}/schedule`, lastModified: latest, changeFrequency: 'weekly', priority: 0.9 },
+        ...regions,
+    ];
 }

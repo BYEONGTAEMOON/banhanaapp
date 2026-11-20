@@ -78,7 +78,8 @@ export function regionDescription(region: RegionId, { event, location }: SiteCon
     const { label } = regionInfo(region);
     const when = isPlaceholder(event.dateMain) ? '' : ` ${event.dateMain}`;
     const where = isPlaceholder(location.placeName) ? '' : `, ${location.placeName}`;
-    return `${label} 웨딩박람회${when}${where}. 웨딩홀·스드메·허니문·예물 등 결혼 준비 상담과 사전예약 혜택을 라모르 웨딩박람회에서 확인하세요.`;
+    // People search both "대구 웨딩박람회" and "대구웨딩박람회", so the description carries both.
+    return `${label} 웨딩박람회${when}${where}. ${label}웨딩박람회 사전예약으로 웨딩홀·스드메·허니문·예물 등 결혼 준비 상담과 혜택을 라모르 웨딩박람회에서 확인하세요.`;
 }
 
 // Photo for a region's Event markup: the hero uploaded from the admin, if any.
@@ -112,12 +113,16 @@ export function homeJsonLd() {
     };
 }
 
-// Today's year and month in Korea. Cached for a day so static pages can read the clock.
+// Today in Korea. Cached for a day so static pages can read the clock.
 export async function kstToday() {
     'use cache';
     cacheLife('days');
     const now = new Date(Date.now() + 9 * 3600_000);
-    return { year: now.getUTCFullYear(), month: now.getUTCMonth() + 1 };
+    return {
+        year: now.getUTCFullYear(),
+        month: now.getUTCMonth() + 1,
+        iso: now.toISOString().slice(0, 10),
+    };
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -136,56 +141,65 @@ export function fairDates(dateMain: string, today: { year: number; month: number
     };
 }
 
-export function regionJsonLd(
+// Event markup for a region's fair, or null until it has a real date and venue.
+export function fairEvent(
     region: RegionId,
     content: SiteContent,
     today: { year: number; month: number },
 ) {
     const { label } = regionInfo(region);
     const url = `${SITE_URL}${regionPath(region)}`;
+    const dates = fairDates(content.event.dateMain, today);
+    const { location } = content;
+    if (!dates || isPlaceholder(location.placeName)) return null;
+    return {
+        '@type': 'Event',
+        name: `${label} 웨딩박람회`,
+        alternateName: `${label}웨딩박람회`,
+        description: regionDescription(region, content),
+        url,
+        ...dates,
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        isAccessibleForFree: true,
+        location: {
+            '@type': 'Place',
+            name: location.placeName,
+            address: {
+                '@type': 'PostalAddress',
+                streetAddress: [location.address1, location.address2].filter(Boolean).join(' '),
+                addressCountry: 'KR',
+            },
+        },
+        image: [regionImage(content) ?? `${SITE_URL}${DEFAULT_OG_IMAGE.url}`],
+        organizer: ORGANIZATION,
+        // The page advertises free entry ("입장료 무료").
+        offers: {
+            '@type': 'Offer',
+            price: 0,
+            priceCurrency: 'KRW',
+            availability: 'https://schema.org/InStock',
+            url,
+        },
+    };
+}
+
+export function regionJsonLd(
+    region: RegionId,
+    content: SiteContent,
+    today: { year: number; month: number },
+) {
+    const { label } = regionInfo(region);
+    const event = fairEvent(region, content, today);
     const graph: object[] = [
         {
             '@type': 'BreadcrumbList',
             itemListElement: [
                 { '@type': 'ListItem', position: 1, name: SITE_NAME, item: SITE_URL },
-                { '@type': 'ListItem', position: 2, name: `${label} 웨딩박람회`, item: url },
+                { '@type': 'ListItem', position: 2, name: `${label} 웨딩박람회`, item: `${SITE_URL}${regionPath(region)}` },
             ],
         },
+        ...(event ? [event] : []),
     ];
-
-    // Only fairs with a real date and venue get Event markup.
-    const dates = fairDates(content.event.dateMain, today);
-    const { location } = content;
-    if (dates && !isPlaceholder(location.placeName)) {
-        graph.push({
-            '@type': 'Event',
-            name: `${label} 웨딩박람회`,
-            description: regionDescription(region, content),
-            url,
-            ...dates,
-            eventStatus: 'https://schema.org/EventScheduled',
-            eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-            isAccessibleForFree: true,
-            location: {
-                '@type': 'Place',
-                name: location.placeName,
-                address: {
-                    '@type': 'PostalAddress',
-                    streetAddress: [location.address1, location.address2].filter(Boolean).join(' '),
-                    addressCountry: 'KR',
-                },
-            },
-            image: [regionImage(content) ?? `${SITE_URL}${DEFAULT_OG_IMAGE.url}`],
-            organizer: ORGANIZATION,
-            // The page advertises free entry ("입장료 무료").
-            offers: {
-                '@type': 'Offer',
-                price: 0,
-                priceCurrency: 'KRW',
-                availability: 'https://schema.org/InStock',
-                url,
-            },
-        });
-    }
     return { '@context': 'https://schema.org', '@graph': graph };
 }

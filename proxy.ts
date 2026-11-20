@@ -2,6 +2,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { isRegion } from './lib/regions';
 import { SESSION_COOKIE, verifySessionToken } from './lib/session';
 
+// Single-segment pages other than the regions.
+const PAGES = new Set(['schedule']);
+
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
@@ -20,7 +23,7 @@ export function proxy(request: NextRequest) {
     // Unknown slugs are rejected here, before rendering starts. Files ("/favicon.ico")
     // and framework paths ("/_next", "/__nextjs…") pass through.
     const slug = pathname.slice(1);
-    if (!isRegion(slug) && !slug.includes('.') && !slug.startsWith('_')) {
+    if (!isRegion(slug) && !PAGES.has(slug) && !slug.includes('.') && !slug.startsWith('_')) {
         return NextResponse.rewrite(new URL('/_not-found', request.url), { status: 404 });
     }
 }

@@ -22,6 +22,13 @@ export async function GET() {
         })),
     );
     const lastBuild = fairs.map((f) => f.updatedAt).sort().at(-1)!;
+    // The schedule page lists every fair, so it changes whenever any of them does.
+    fairs.unshift({
+        url: `${SITE_URL}/schedule`,
+        title: `웨딩박람회 일정 | 대구·부산·포항·김해 ${SITE_NAME}`,
+        description: '대구·부산·포항·김해 웨딩박람회 일정을 한눈에 확인하세요. 지역별 장소와 시간, 무료 사전예약 혜택을 안내합니다.',
+        updatedAt: lastBuild,
+    });
 
     const items = fairs.map(
         (f) => `    <item>

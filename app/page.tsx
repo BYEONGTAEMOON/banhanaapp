@@ -6,8 +6,8 @@ import { BenefitsSection, Eyebrow, JsonLd, SectionTitle, SiteFooter, SiteHeader,
 // Static imports carry a content hash, so replacing the file always shows the new image.
 import heroImage from '@/public/assets/hero.png';
 import coupleImage from '@/public/assets/review-main.png';
-import { getSiteContent } from '@/lib/content';
-import { REGIONS, regionPath } from '@/lib/regions';
+import { loadFairs, startLabel } from '@/lib/fairs';
+import { regionPath } from '@/lib/regions';
 import { homeJsonLd, pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -23,22 +23,6 @@ const NAV = [
     { href: '#benefits', label: '혜택' },
     { href: '#faq', label: '자주 묻는 질문' },
 ];
-
-// Start date from "10.24 (토) – 10.25 (일)", or null while the date is "일정 추후 안내".
-const startDate = (dateMain: string) => dateMain.match(/(\d{1,2})\.(\d{1,2})/);
-
-// Fairs sort by start date (10.24 → 1024); undated ones go last.
-const dateKey = (dateMain: string) => {
-    const m = startDate(dateMain);
-    return m ? Number(m[1]) * 100 + Number(m[2]) : Infinity;
-};
-
-async function loadFairs() {
-    const fairs = await Promise.all(
-        REGIONS.map(async (r) => ({ ...r, ...(await getSiteContent(r.id)) })),
-    );
-    return fairs.sort((a, b) => dateKey(a.event.dateMain) - dateKey(b.event.dateMain));
-}
 
 export default async function Home() {
     const fairs = await loadFairs();
@@ -137,6 +121,9 @@ export default async function Home() {
                             방문하실 지역을 선택하면 일정 확인과 사전예약을 할 수
                             있어요.
                         </p>
+                        <Link href="/schedule" className="text-sm text-primary underline underline-offset-4">
+                            웨딩박람회 일정 한눈에 보기
+                        </Link>
                     </div>
                     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-5">
                         {fairs.map((f) => {
@@ -261,7 +248,7 @@ export default async function Home() {
                                 className="rounded border border-champagne/60 px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-white/10 hover:text-white"
                             >
                                 {f.label}
-                                {startDate(f.event.dateMain) && ` · ${startDate(f.event.dateMain)![0]}`}
+                                {startLabel(f.event.dateMain) && ` · ${startLabel(f.event.dateMain)}`}
                             </Link>
                         ))}
                     </div>
