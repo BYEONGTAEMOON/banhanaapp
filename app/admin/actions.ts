@@ -3,15 +3,17 @@
 import { randomUUID } from 'node:crypto';
 import { updateTag } from 'next/cache';
 import { cookies } from 'next/headers';
+import { after } from 'next/server';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { blockPhone, isValidPhone, unblockPhone } from '@/lib/blocklist';
+import { submitIndexNow } from '@/lib/indexnow';
 import { notifyNewReservation } from '@/lib/notify';
 import { CONTENT_TAG, saveSection } from '@/lib/content';
 import { checkAdminPassword, MIN_PASSWORD_LENGTH, setAdminPassword } from '@/lib/admin-password';
 import { clearAttempts, clientIp, isLimited, recordAttempt } from '@/lib/rate-limit';
 import { createSessionToken, SESSION_COOKIE } from '@/lib/session';
-import { isRegion } from '@/lib/regions';
+import { isRegion, regionPath } from '@/lib/regions';
 import { sanitize, SECTION_KEYS, type SectionKey, type SiteContent } from '@/lib/site-content';
 import { RESERVATION_STATUSES, type ReservationStatus } from '@/lib/reservations';
 import { saveUpload } from '@/lib/local-store';
@@ -107,6 +109,8 @@ export async function saveContent<K extends SectionKey>(
         const clean = sanitize[key](value) as SiteContent[K];
         await saveSection(region, key, clean);
         updateTag(CONTENT_TAG);
+        // The region's page, the overview and the schedule all show this content.
+        after(() => submitIndexNow([regionPath(region), '/', '/schedule']));
         return { ok: true, data: clean };
     } catch (e) {
         return fail(e);
