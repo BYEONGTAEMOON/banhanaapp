@@ -513,9 +513,10 @@ const obj = (v: unknown): Record<string, unknown> =>
     v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 
 // Only same-site asset paths and https URLs are allowed as image/link targets.
+// Site paths or https URLs only; "//host" (protocol-relative) would point off-site.
 const safeUrl = (v: unknown) => {
     const s = str(v, 500);
-    return s.startsWith('/') || s.startsWith('https://') ? s : '';
+    return (s.startsWith('/') && !s.startsWith('//')) || s.startsWith('https://') ? s : '';
 };
 
 export const sanitize: { [K in SectionKey]: (v: unknown) => SiteContent[K] } = {
