@@ -1,11 +1,13 @@
 import { Suspense } from 'react';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { logout } from '../actions';
+import { IdleGuard } from './idle-guard';
 import { Sidebar } from './sidebar';
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex min-h-screen flex-col md:flex-row">
+            <IdleGuard />
             {/* Sidebar reads the URL (current region/section), so it streams in after the static shell. */}
             <Suspense fallback={<aside className="flex-none border-b border-line bg-paper md:h-screen md:w-56 md:border-r md:border-b-0" />}>
                 <Sidebar logout={logout} />

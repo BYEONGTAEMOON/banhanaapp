@@ -1,4 +1,5 @@
-import { LoginForm } from './login-form';
+import { Suspense } from 'react';
+import { IdleNotice, LoginForm } from './login-form';
 
 export default function LoginPage() {
     return (
@@ -10,6 +11,10 @@ export default function LoginPage() {
                     </div>
                     <h1 className="m-0 text-base font-semibold">관리자 로그인</h1>
                 </div>
+                {/* Reads ?reason=idle; the form itself stays in the static shell. */}
+                <Suspense fallback={null}>
+                    <IdleNotice />
+                </Suspense>
                 <LoginForm />
             </div>
         </main>

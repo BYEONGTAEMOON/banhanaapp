@@ -12,7 +12,7 @@ import { notifyNewReservation } from '@/lib/notify';
 import { CONTENT_TAG, saveSection } from '@/lib/content';
 import { checkAdminPassword, MIN_PASSWORD_LENGTH, setAdminPassword } from '@/lib/admin-password';
 import { clearAttempts, clientIp, isLimited, recordAttempt } from '@/lib/rate-limit';
-import { createSessionToken, SESSION_COOKIE } from '@/lib/session';
+import { createSessionToken, SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from '@/lib/session';
 import { isRegion, regionPath } from '@/lib/regions';
 import { sanitize, SECTION_KEYS, type SectionKey, type SiteContent } from '@/lib/site-content';
 import { RESERVATION_STATUSES, type ReservationStatus } from '@/lib/reservations';
@@ -33,13 +33,7 @@ const fail = (e: unknown): { ok: false; error: string } => ({
 
 async function startSession() {
     const { token, maxAge } = createSessionToken();
-    (await cookies()).set(SESSION_COOKIE, token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge,
-    });
+    (await cookies()).set(SESSION_COOKIE, token, { ...SESSION_COOKIE_OPTIONS, maxAge });
 }
 
 // Failed logins per IP before that IP has to wait out the window.

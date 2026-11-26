@@ -1,8 +1,15 @@
 // Session token signing/verification. No Next.js request APIs here so proxy.ts can import it.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { SESSION_IDLE_MS, SESSION_MAX_MS } from './session-timing';
 
 export const SESSION_COOKIE = 'admin_session';
-const SESSION_DAYS = 7;
+
+export const SESSION_COOKIE_OPTIONS = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/',
+};
 
 function secret() {
     const s = process.env.ADMIN_SESSION_SECRET;
@@ -28,19 +35,28 @@ export function checkEnvPassword(input: string) {
     return safeEqual(input, expected);
 }
 
-// Token format: "<expiry ms>.<hmac>"
-export function createSessionToken() {
-    const expires = String(Date.now() + SESSION_DAYS * 86400_000);
-    return { token: `${expires}.${sign(expires)}`, maxAge: SESSION_DAYS * 86400 };
+// Token format: "<issued ms>.<expires ms>.<hmac>". `expires` is the idle deadline, capped
+// at issued + SESSION_MAX_MS; refreshSessionToken() moves it on each admin request.
+export function createSessionToken(issued = Date.now()) {
+    const now = Date.now();
+    const expires = Math.min(now + SESSION_IDLE_MS, issued + SESSION_MAX_MS);
+    const payload = `${issued}.${expires}`;
+    return { token: `${payload}.${sign(payload)}`, maxAge: Math.max(0, Math.floor((expires - now) / 1000)) };
 }
 
-// Tokens always last SESSION_DAYS, so the issue time follows from the expiry.
-export const sessionIssuedAt = (token: string) =>
-    Number(token.split('.')[0]) - SESSION_DAYS * 86400_000;
+export const sessionIssuedAt = (token: string) => Number(token.split('.')[0]);
 
 export function verifySessionToken(token: string | undefined) {
     if (!token) return false;
-    const [expires, mac] = token.split('.');
-    if (!expires || !mac || Number(expires) < Date.now()) return false;
-    return safeEqual(mac, sign(expires));
+    const [issued, expires, mac] = token.split('.');
+    if (!issued || !expires || !mac) return false;
+    const now = Date.now();
+    if (Number(expires) < now || Number(issued) + SESSION_MAX_MS < now) return false;
+    return safeEqual(mac, sign(`${issued}.${expires}`));
+}
+
+// A new token for a still-valid session with the idle deadline pushed forward, or null.
+export function refreshSessionToken(token: string | undefined) {
+    if (!token || !verifySessionToken(token)) return null;
+    return createSessionToken(sessionIssuedAt(token));
 }

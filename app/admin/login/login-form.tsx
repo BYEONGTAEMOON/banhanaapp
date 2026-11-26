@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useActionState } from 'react';
 import { login } from '../actions';
 import { buttonClass, inputClass } from '../_components/ui';
@@ -28,5 +29,15 @@ export function LoginForm() {
                 {pending ? '확인 중…' : '로그인'}
             </button>
         </form>
+    );
+}
+
+// Shown after the admin idle guard signs someone out (/admin/login?reason=idle).
+export function IdleNotice() {
+    if (useSearchParams().get('reason') !== 'idle') return null;
+    return (
+        <p role="status" className="m-0 mb-4 rounded bg-sand px-3 py-2.5 text-[13px] text-body">
+            30분 동안 사용하지 않아 자동으로 로그아웃되었습니다. 다시 로그인해 주세요.
+        </p>
     );
 }
