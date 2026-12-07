@@ -4,18 +4,19 @@ import Link from 'next/link';
 import { Faq } from './_components/faq';
 import { BenefitsSection, Eyebrow, JsonLd, SectionTitle, SiteFooter, SiteHeader, WhySection } from './_components/sections';
 // Static imports carry a content hash, so replacing the file always shows the new image.
-import heroImage from '@/public/assets/hero.png';
-import coupleImage from '@/public/assets/review-main.png';
+import homeHeroImage from '@/public/assets/home-hero.jpg';
+// Region cards show this unless a region's hero photo was uploaded from the admin.
+import regionCardImage from '@/public/assets/region-card.jpg';
 import { loadFairs, startLabel } from '@/lib/fairs';
 import { regionPath } from '@/lib/regions';
 import { homeJsonLd, pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
-    title: '라모르 웨딩박람회 | 대구·부산·포항·김해',
+    title: '반하나투어 허니문 박람회 | 대구·울산·포항',
     description:
-        '대구·부산·포항·김해 웨딩박람회 일정과 혜택을 확인하세요. 웨딩홀, 스드메, 허니문, 예물 등 결혼 준비 상담과 다양한 웨딩 혜택을 라모르 웨딩박람회에서 만나보세요.',
+        '대구·울산·포항 허니문 박람회(신혼여행 박람회) 일정과 혜택을 확인하세요. 허니문 10년 이상 전문가의 1:1 맞춤 상담, 평균 10% 견적 할인, 발리·코사무이·몰디브·하와이·유럽 얼리버드 특가를 반하나투어에서 만나보세요.',
     path: '/',
-    ogDescription: '대구·부산·포항·김해 웨딩박람회 일정, 참가 신청 및 결혼 준비 혜택을 확인하세요.',
+    ogDescription: '대구·울산·포항 허니문 박람회 일정, 참가 신청 및 신혼여행 단독 특전을 확인하세요.',
 });
 
 const NAV = [
@@ -29,7 +30,7 @@ export default async function Home() {
 
     return (
         <div className="min-h-screen bg-cream">
-            <SiteHeader brand="LAMOUR" nav={NAV} ctaHref="#regions" />
+            <SiteHeader brand="BANHANATOUR" nav={NAV} ctaHref="#regions" />
             <JsonLd data={homeJsonLd()} />
 
             <main>
@@ -40,17 +41,17 @@ export default async function Home() {
                 className="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] items-center gap-14 px-6 pt-14 pb-[72px]"
             >
                 <div className="flex flex-col gap-7">
-                    <div className="font-display text-[13px] tracking-[.32em] text-mauve">
-                        LAMOUR WEDDING CONVENTION · VOL.2026
+                    <div className="text-[13px] tracking-[.32em] text-mauve">
+                        BANHANATOUR HONEYMOON FAIR · VOL.2026
                     </div>
-                    <h1 className="m-0 font-serif text-[clamp(40px,5.6vw,60px)] leading-[1.18] font-normal tracking-[-.02em] text-balance">
-                        대구·부산·포항·김해
+                    <h1 className="m-0 text-[clamp(40px,5.6vw,60px)] leading-[1.18] font-bold tracking-[-.02em] text-balance">
+                        대구·울산·포항
                         <br />
-                        <span className="font-medium text-primary">웨딩박람회</span>
+                        <span className="text-primary">허니문</span> 박람회
                     </h1>
                     <p className="m-0 max-w-[440px] text-[17px] leading-[1.75] text-body text-pretty">
-                        결혼준비의 시작, 라모르 웨딩박람회. 가까운 지역을 골라
-                        무료로 사전예약하세요.
+                        상상 그 이상의 신혼여행, 반하나투어 허니문 박람회.
+                        가까운 지역을 골라 무료로 사전예약하세요.
                     </p>
 
                     {/* One row per fair, linking straight to its page. */}
@@ -61,12 +62,12 @@ export default async function Home() {
                                     href={regionPath(f.id)}
                                     className="group flex items-center gap-4 px-5 py-4 text-ink hover:bg-sand hover:text-ink"
                                 >
-                                    <span className="w-[72px] flex-none font-display text-xs font-semibold tracking-[.16em] text-gold">
+                                    <span className="w-[72px] flex-none text-xs font-semibold tracking-[.16em] text-gold">
                                         {f.en}
                                     </span>
                                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                        <span className="font-serif text-lg">
-                                            {f.label} 웨딩박람회
+                                        <span className="text-lg font-semibold">
+                                            {f.label} 허니문 박람회
                                         </span>
                                         <span className="truncate text-[13px] text-muted">
                                             {f.event.dateMain} · {f.location.placeName}
@@ -86,7 +87,7 @@ export default async function Home() {
                     <div className="flex flex-wrap gap-3">
                         <a
                             href="#regions"
-                            className="rounded bg-primary px-8 py-[17px] text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(127,58,65,.6)] hover:bg-primary-dark hover:text-white"
+                            className="rounded bg-primary px-8 py-[17px] text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(21,85,159,.55)] hover:bg-primary-dark hover:text-white"
                         >
                             지역별 일정 보기
                         </a>
@@ -101,8 +102,8 @@ export default async function Home() {
 
                 <div className="relative aspect-[4/5] max-h-[720px] w-full justify-self-center">
                     <Image
-                        src={coupleImage}
-                        alt="라모르 웨딩박람회"
+                        src={homeHeroImage}
+                        alt="반하나투어 허니문 박람회"
                         fill
                         preload
                         sizes="(max-width: 1000px) 100vw, 560px"
@@ -122,7 +123,7 @@ export default async function Home() {
                             있어요.
                         </p>
                         <Link href="/schedule" className="text-sm text-primary underline underline-offset-4">
-                            웨딩박람회 일정 한눈에 보기
+                            허니문 박람회 일정 한눈에 보기
                         </Link>
                     </div>
                     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-5">
@@ -135,7 +136,7 @@ export default async function Home() {
                                 >
                                     <div className="relative aspect-[4/3] bg-parchment">
                                         <Image
-                                            src={f.hero.image || heroImage}
+                                            src={f.hero.image || regionCardImage}
                                             alt={f.hero.alt}
                                             fill
                                             sizes="(max-width: 640px) 100vw, 300px"
@@ -144,11 +145,11 @@ export default async function Home() {
                                     </div>
                                     <div className="flex flex-1 flex-col gap-5 p-6">
                                         <div className="flex flex-col gap-1.5">
-                                            <div className="font-display text-xs tracking-[.2em] text-gold">
+                                            <div className="text-xs tracking-[.2em] text-gold">
                                                 {f.en}
                                             </div>
-                                            <h3 className="m-0 font-serif text-2xl font-normal">
-                                                {f.label} 웨딩박람회
+                                            <h3 className="m-0 text-2xl font-bold">
+                                                {f.label} 허니문 박람회
                                             </h3>
                                         </div>
                                         <dl className="m-0 flex flex-col gap-3 border-t border-line pt-4">
@@ -156,7 +157,7 @@ export default async function Home() {
                                                 <dt className="text-xs font-semibold tracking-[.12em] text-gold">
                                                     DATE
                                                 </dt>
-                                                <dd className="m-0 font-serif text-[17px]">
+                                                <dd className="m-0 text-[17px]">
                                                     {f.event.dateMain}
                                                 </dd>
                                                 {f.event.dateSub && (
@@ -169,7 +170,7 @@ export default async function Home() {
                                                 <dt className="text-xs font-semibold tracking-[.12em] text-gold">
                                                     PLACE
                                                 </dt>
-                                                <dd className="m-0 font-serif text-[17px]">
+                                                <dd className="m-0 text-[17px]">
                                                     {f.location.placeName}
                                                 </dd>
                                                 {f.location.placeAddress && (
@@ -228,17 +229,17 @@ export default async function Home() {
             {/* Closing call to action */}
             <section className="bg-primary">
                 <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-6 px-6 py-24 text-center">
-                    <div className="font-display text-[30px] text-champagne italic">
-                        You are invited
+                    <div className="text-[30px] font-semibold text-champagne">
+                        Bon voyage
                     </div>
-                    <h2 className="m-0 font-serif text-[clamp(32px,4vw,48px)] leading-[1.3] font-normal text-white">
+                    <h2 className="m-0 text-[clamp(32px,4vw,48px)] leading-[1.3] font-bold text-white">
                         가까운 박람회를
                         <br />
                         예약하세요
                     </h2>
                     <p className="m-0 max-w-[440px] text-base leading-[1.75] text-white/80">
-                        사전예약 고객에게만 박람회 한정 혜택과 방문 사은품이
-                        적용됩니다.
+                        사전예약 고객에게만 박람회 한정 견적 할인과 단독
+                        특전이 적용됩니다.
                     </p>
                     <div className="mt-2 flex flex-wrap justify-center gap-3">
                         {fairs.map((f) => (

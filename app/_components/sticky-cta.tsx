@@ -20,7 +20,7 @@ export function StickyCta({ seatsLeft }: { seatsLeft: number }) {
         <div className="fixed bottom-5 left-1/2 z-30 flex w-[min(560px,calc(100%-32px))] -translate-x-1/2 items-center justify-between gap-3 rounded-full bg-ink py-2 pr-2 pl-6 text-white shadow-[0_20px_40px_-16px_rgba(0,0,0,.5)]">
             <span className="text-sm">
                 박람회 잔여 <b className="text-champagne">{seatsLeft}석</b> ·
-                혜택 최대 35만 원
+                평균 10% 견적 할인
             </span>
             <a
                 href="#rsvp"

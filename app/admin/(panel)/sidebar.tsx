@@ -9,7 +9,7 @@ const SECTIONS = [
     { slug: 'seats', label: '한정 인원 · 잔여석' },
     { slug: 'hero', label: '메인 이미지' },
     { slug: 'reviews', label: '후기' },
-    { slug: 'partners', label: '제휴업체 목록' },
+    { slug: 'partners', label: '단독 특전 리조트' },
     { slug: 'location', label: '오시는 길 · 지도' },
     { slug: 'form', label: '신청폼 옵션' },
     { slug: 'ticker', label: '상단 신청 알림' },
@@ -31,8 +31,8 @@ export function Sidebar({ logout }: { logout: () => Promise<void> }) {
     return (
         <aside className="flex flex-none flex-col gap-4 border-b border-line bg-paper px-4 py-4 md:sticky md:top-0 md:h-screen md:w-56 md:overflow-y-auto md:border-r md:border-b-0 md:py-6">
             <div className="flex items-center justify-between md:flex-col md:items-start md:gap-1">
-                <Link href="/admin" className="font-display text-base font-semibold tracking-[.18em] text-primary">
-                    LAMOUR ADMIN
+                <Link href="/admin" className="text-base font-semibold tracking-[.18em] text-primary">
+                    BANHANATOUR ADMIN
                 </Link>
                 <a href={regionPath(region)} target="_blank" rel="noopener noreferrer" className="text-xs text-muted underline">
                     {REGIONS.find((r) => r.id === region)!.label} 페이지 보기 ↗

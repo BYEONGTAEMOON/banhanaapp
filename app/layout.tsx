@@ -1,23 +1,9 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
-import { Noto_Serif_KR, Playfair_Display } from 'next/font/google';
 import { Suspense } from 'react';
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import { Tracking } from './_components/tracking';
 import './globals.css';
-
-const notoSerifKr = Noto_Serif_KR({
-    variable: '--font-noto-serif-kr',
-    weight: ['300', '400', '500', '600'],
-    subsets: ['latin'],
-});
-
-const playfair = Playfair_Display({
-    variable: '--font-playfair',
-    weight: ['400', '500', '600'],
-    style: ['normal', 'italic'],
-    subsets: ['latin'],
-});
 
 // Defaults for every page; "/" and each region page override title, description,
 // canonical URL and share image through pageMetadata() in lib/seo.ts.
@@ -26,7 +12,7 @@ export const metadata: Metadata = {
     applicationName: SITE_NAME,
     title: SITE_NAME,
     description:
-        '1,100여 개 제휴업체를 한자리에서 비교하세요. 사전예약 시 박람회 한정 혜택과 방문 사은품을 드립니다.',
+        '허니문 10년 이상 전문가와 1:1 맞춤 상담하세요. 사전예약 시 평균 10% 견적 할인과 발리·코사무이·몰디브·하와이·유럽 얼리버드 특가를 드립니다.',
     openGraph: { type: 'website', locale: 'ko_KR', siteName: SITE_NAME, images: [DEFAULT_OG_IMAGE] },
     twitter: { card: 'summary_large_image', images: [DEFAULT_OG_IMAGE.url] },
     verification: {
@@ -39,10 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
     return (
-        <html
-            lang="ko"
-            className={`${notoSerifKr.variable} ${playfair.variable}`}
-        >
+        <html lang="ko">
             <head>
                 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
                 {/* Dynamic subset: the browser downloads only the Hangul ranges a page uses

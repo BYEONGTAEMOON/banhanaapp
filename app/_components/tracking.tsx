@@ -39,7 +39,7 @@ export function clearRsvpDone() {
 
 // The ad that brought the visitor (last click wins), kept for 30 days so it still
 // applies when they come back to book later.
-const SOURCE_STORAGE_KEY = 'lamour_source';
+const SOURCE_STORAGE_KEY = 'banhana_source';
 const SOURCE_DAYS = 30;
 
 function captureSource() {
@@ -106,7 +106,7 @@ export function Tracking() {
         }
         window.fbq?.('track', 'PageView');
         const region = regionOf(pathname);
-        if (region) window.fbq?.('track', 'ViewContent', { content_name: region, content_category: 'wedding_fair' });
+        if (region) window.fbq?.('track', 'ViewContent', { content_name: region, content_category: 'honeymoon_fair' });
     }, [pathname]);
 
     if (pathname.startsWith('/admin')) return null;
@@ -138,7 +138,7 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '${META_PIXEL_ID}');
 fbq('track', 'PageView');
-${regionOf(pathname) ? `fbq('track', 'ViewContent', { content_name: '${regionOf(pathname)}', content_category: 'wedding_fair' });` : ''}`}
+${regionOf(pathname) ? `fbq('track', 'ViewContent', { content_name: '${regionOf(pathname)}', content_category: 'honeymoon_fair' });` : ''}`}
             </Script>
             {/* Fallbacks for visitors without JavaScript. */}
             <noscript>

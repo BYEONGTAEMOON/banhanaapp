@@ -13,7 +13,7 @@ import { isSupabaseConfigured, supabaseAdmin } from './supabase';
 
 export const CONTENT_TAG = 'site-content';
 
-// Each section is stored under "<region>:<section>", e.g. "busan:location".
+// Each section is stored under "<region>:<section>", e.g. "ulsan:location".
 const storageKey = (region: RegionId, key: SectionKey) => `${region}:${key}`;
 
 type StoredSections = Record<string, unknown>;

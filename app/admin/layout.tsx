@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: '관리자 | 라모르 웨딩박람회',
+    title: '관리자 | 반하나투어 허니문 박람회',
     robots: { index: false, follow: false },
 };
 

@@ -4,7 +4,7 @@ import type { PartnerCategory } from '@/lib/site-content';
 // One half of the track must be wider than its row (at most ~1200px), so short lists repeat.
 // The whole track is then doubled and slid by -50% for a seamless loop.
 const MIN_HALF_WIDTH = 1200;
-const MIN_ITEM_WIDTH = 150;
+const MIN_ITEM_WIDTH = 220;
 // Same scroll speed on every row, whatever its length.
 const SECONDS_PER_ITEM = 4;
 
@@ -23,7 +23,7 @@ export function Partners({ categories }: { categories: PartnerCategory[] }) {
                             <span className="text-[15px] font-semibold text-primary">
                                 {c.label}
                             </span>
-                            <span className="font-serif text-[13px] text-muted">
+                            <span className="text-[13px] text-muted">
                                 {c.count}
                             </span>
                         </div>
@@ -42,21 +42,28 @@ export function Partners({ categories }: { categories: PartnerCategory[] }) {
                                             <figure
                                                 key={`${half}-${i}`}
                                                 aria-hidden={hidden || undefined}
-                                                className="m-0 flex w-[150px] flex-none flex-col gap-2 pr-4 sm:w-[176px]"
+                                                className="m-0 flex w-[220px] flex-none flex-col gap-2 pr-4 sm:w-[256px]"
                                             >
-                                                <div className="relative aspect-[3/4] overflow-hidden rounded-[2px] bg-parchment">
+                                                <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] bg-parchment">
                                                     {item.image && (
                                                         <Image
                                                             src={item.image}
                                                             alt={hidden ? '' : item.name}
                                                             fill
-                                                            sizes="160px"
-                                                            className="object-cover object-top"
+                                                            sizes="240px"
+                                                            className="object-cover"
                                                         />
                                                     )}
                                                 </div>
-                                                <figcaption className="truncate text-center text-[13px] text-ink/80">
-                                                    {item.name}
+                                                <figcaption className="flex flex-col gap-1 text-center">
+                                                    <span className="truncate text-[15px] font-semibold text-ink">
+                                                        {item.name}
+                                                    </span>
+                                                    {item.desc && (
+                                                        <span className="text-xs leading-[1.5] break-keep text-muted">
+                                                            {item.desc}
+                                                        </span>
+                                                    )}
                                                 </figcaption>
                                             </figure>
                                         );

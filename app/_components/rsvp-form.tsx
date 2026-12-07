@@ -198,9 +198,9 @@ export function RsvpForm({
     return (
       <div className="flex flex-col items-center gap-4 py-10 text-center">
         <div className="flex size-14 items-center justify-center rounded-full bg-primary text-2xl text-white">✓</div>
-        <div className="font-serif text-[26px]">예약이 완료되었습니다</div>
+        <div className="text-[26px]">예약이 완료되었습니다</div>
         <div className="text-[15px] leading-[1.7] text-body">
-          {name}님, {day} 방문 예약이 접수되었습니다. 담당 플래너가 곧 연락드릴게요.
+          {name}님, {day} 방문 예약이 접수되었습니다. 허니문 전문 담당자가 곧 연락드릴게요.
         </div>
         <button
           type="button"

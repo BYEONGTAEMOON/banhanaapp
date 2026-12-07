@@ -1,4 +1,4 @@
-import heroImage from '@/public/assets/hero.png';
+import heroImage from '@/public/assets/hero.jpg';
 import { SectionPage } from '../../section-page';
 import { HeroEditor } from './hero-editor';
 

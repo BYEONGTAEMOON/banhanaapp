@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<'/[region]'>): Prom
     // The description follows the fair's admin-edited date and venue.
     const content = await getSiteContent(region);
     return pageMetadata({
-        title: `${regionInfo(region).label} 웨딩박람회 | ${SITE_NAME}`,
+        title: `${regionInfo(region).label} 허니문 박람회 | ${SITE_NAME}`,
         description: regionDescription(region, content),
         path: regionPath(region),
     });

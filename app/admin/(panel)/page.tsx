@@ -31,7 +31,7 @@ function Stat({ label, value, href }: { label: string; value: string; href: stri
     return (
         <Link href={href} className="flex flex-col gap-1 rounded-md border border-line bg-paper p-5 text-ink hover:border-taupe hover:text-ink">
             <span className="text-[13px] text-muted">{label}</span>
-            <span className="font-serif text-3xl">{value}</span>
+            <span className="text-3xl">{value}</span>
         </Link>
     );
 }

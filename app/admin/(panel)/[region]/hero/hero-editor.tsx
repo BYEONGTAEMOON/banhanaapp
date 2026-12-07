@@ -36,7 +36,7 @@ export function HeroEditor({ region, initial, defaultSrc }: { region: string; in
                             placeholder="예: 대구 신세계백화점 야경"
                         />
                         <p className="m-0 text-[13px] text-muted">
-                            {hero.image ? '관리자에서 올린 사진을 사용 중입니다.' : '기본 사진(public/assets/hero.png)을 사용 중입니다.'}
+                            {hero.image ? '관리자에서 올린 사진을 사용 중입니다.' : '기본 사진(public/assets/hero.jpg)을 사용 중입니다.'}
                         </p>
                         {hero.image && (
                             <button

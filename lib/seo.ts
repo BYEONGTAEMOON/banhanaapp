@@ -6,31 +6,40 @@ import { FAQS } from '@/app/_content';
 import { regionInfo, regionPath, type RegionId } from './regions';
 import type { SiteContent } from './site-content';
 
-// Canonical origin. lamourwedding.app and lamourwedding.vercel.app redirect here.
-export const SITE_URL = 'https://www.lamourwedding.app';
-export const SITE_NAME = '라모르 웨딩박람회';
+// Canonical origin: NEXT_PUBLIC_SITE_URL once the domain is connected, else the Vercel
+// production domain, else local dev.
+export const SITE_URL = (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : 'http://localhost:3000')
+).replace(/\/$/, '');
+export const SITE_NAME = '반하나투어 허니문 박람회';
 // Date the site went live; stands in for "last updated" where nothing was saved yet.
 export const SITE_PUBLISHED = '2026-10-20T00:00:00+09:00';
 
 // Brand card used as the share image on every page.
 export const DEFAULT_OG_IMAGE = {
-    url: '/og/lamour-wedding.jpg',
+    url: '/og/banhanatour.jpg',
     width: 1200,
     height: 630,
-    alt: "L'AMOUR WEDDING 라모르 웨딩박람회",
+    alt: 'BANHANATOUR 반하나투어 허니문 박람회',
 };
 
 // Business details as printed in the site footer.
 const ORGANIZATION = {
-    '@type': 'Organization',
+    '@type': 'TravelAgency',
     '@id': `${SITE_URL}/#organization`,
-    name: '라모르웨딩',
-    legalName: '(주)라모르웨딩 주식회사',
+    name: '반하나투어',
+    alternateName: 'BANHANATOUR',
+    legalName: '(주)반하다컨설팅',
+    taxID: '199-86-00338',
+    telephone: '+82-10-8827-0696',
     url: SITE_URL,
     address: {
         '@type': 'PostalAddress',
-        streetAddress: '법원로8번길 10',
-        addressLocality: '연제구',
+        streetAddress: '자유평화로 11, 2층(범천동, 누리엔)',
+        addressLocality: '부산진구',
         addressRegion: '부산광역시',
         addressCountry: 'KR',
     },
@@ -78,8 +87,8 @@ export function regionDescription(region: RegionId, { event, location }: SiteCon
     const { label } = regionInfo(region);
     const when = isPlaceholder(event.dateMain) ? '' : ` ${event.dateMain}`;
     const where = isPlaceholder(location.placeName) ? '' : `, ${location.placeName}`;
-    // People search both "대구 웨딩박람회" and "대구웨딩박람회", so the description carries both.
-    return `${label} 웨딩박람회${when}${where}. ${label}웨딩박람회 사전예약으로 웨딩홀·스드메·허니문·예물 등 결혼 준비 상담과 혜택을 라모르 웨딩박람회에서 확인하세요.`;
+    // People search "대구 허니문 박람회", "대구허니문박람회" and "대구 신혼여행 박람회", so the description carries them.
+    return `${label} 허니문 박람회${when}${where}. ${label}허니문박람회 · ${label} 신혼여행 박람회 사전예약으로 허니문 전문가 1:1 맞춤 상담, 평균 10% 견적 할인, 발리·코사무이·몰디브·하와이·유럽 얼리버드 특가를 반하나투어에서 확인하세요.`;
 }
 
 // Photo for a region's Event markup: the hero uploaded from the admin, if any.
@@ -154,8 +163,8 @@ export function fairEvent(
     if (!dates || isPlaceholder(location.placeName)) return null;
     return {
         '@type': 'Event',
-        name: `${label} 웨딩박람회`,
-        alternateName: `${label}웨딩박람회`,
+        name: `${label} 허니문 박람회`,
+        alternateName: [`${label}허니문박람회`, `${label} 신혼여행 박람회`],
         description: regionDescription(region, content),
         url,
         ...dates,
@@ -196,7 +205,7 @@ export function regionJsonLd(
             '@type': 'BreadcrumbList',
             itemListElement: [
                 { '@type': 'ListItem', position: 1, name: SITE_NAME, item: SITE_URL },
-                { '@type': 'ListItem', position: 2, name: `${label} 웨딩박람회`, item: `${SITE_URL}${regionPath(region)}` },
+                { '@type': 'ListItem', position: 2, name: `${label} 허니문 박람회`, item: `${SITE_URL}${regionPath(region)}` },
             ],
         },
         ...(event ? [event] : []),

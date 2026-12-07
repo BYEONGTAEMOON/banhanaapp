@@ -36,7 +36,7 @@ export async function notifyNewReservation(r: NewReservation): Promise<NotifyRes
 
     const html = `
 <div style="font-family:sans-serif;font-size:15px;color:#2b2326">
-  <h2 style="margin:0 0 16px;font-size:18px">${escapeHtml(region)} 웨딩박람회 새 사전예약</h2>
+  <h2 style="margin:0 0 16px;font-size:18px">${escapeHtml(region)} 허니문 박람회 새 사전예약</h2>
   <table style="border-collapse:collapse">
     ${rows
         .map(
@@ -53,9 +53,9 @@ export async function notifyNewReservation(r: NewReservation): Promise<NotifyRes
             method: 'POST',
             headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                from: process.env.NOTIFY_FROM || '라모르 웨딩박람회 <onboarding@resend.dev>',
+                from: process.env.NOTIFY_FROM || '반하나투어 허니문 박람회 <onboarding@resend.dev>',
                 to,
-                subject: `[라모르] ${region} 새 사전예약 · ${r.name} (${r.visit_day})`,
+                subject: `[반하나투어] ${region} 새 사전예약 · ${r.name} (${r.visit_day})`,
                 html,
                 text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
             }),

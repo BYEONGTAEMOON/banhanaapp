@@ -71,7 +71,7 @@ export async function createReservation(
         if (await hasRecentReservation(phone, input.region, since)) {
             return {
                 ok: false,
-                error: '이미 사전예약이 접수된 번호입니다. 일정 변경은 담당 플래너가 연락드릴 때 말씀해 주세요.',
+                error: '이미 사전예약이 접수된 번호입니다. 일정 변경은 담당자가 연락드릴 때 말씀해 주세요.',
             };
         }
         await recordAttempt('reservation', ip, RESERVATION_RULE);

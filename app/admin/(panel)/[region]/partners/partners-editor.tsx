@@ -27,16 +27,24 @@ function ItemCard({
                 folder="partners"
                 resize={{ maxWidth: 900, maxHeight: 900 }}
                 onChange={(image) => onChange({ ...item, image })}
-                className="aspect-[3/4] w-full rounded-[2px]"
-                imageClassName="object-cover object-top"
+                className="aspect-[4/3] w-full rounded-[2px]"
+                imageClassName="object-cover"
                 sizes="180px"
             />
             <input
                 value={item.name}
                 onChange={(e) => onChange({ ...item, name: e.target.value })}
-                placeholder="업체명"
-                aria-label="업체명"
+                placeholder="리조트 · 코스 이름"
+                aria-label="리조트 · 코스 이름"
                 className={`${inputClass} px-2 py-1.5 text-sm`}
+            />
+            <textarea
+                value={item.desc}
+                onChange={(e) => onChange({ ...item, desc: e.target.value })}
+                placeholder="특전 (예: 리조트 런치&디너 · 풀빌라 4박 무료 업그레이드)"
+                aria-label="특전"
+                rows={3}
+                className={`${inputClass} resize-y px-2 py-1.5 text-xs leading-[1.5]`}
             />
             <div className="flex gap-1">
                 <button type="button" aria-label="앞으로" className={`${buttonClass.secondary} flex-1 px-0 py-1`} disabled={isFirst} onClick={() => onMove(-1)}>←</button>
@@ -56,8 +64,8 @@ export function PartnersEditor({ region, initial }: { region: string; initial: P
     return (
         <>
             <PageHeader
-                title="제휴업체 목록"
-                description="각 줄이 사이트에서 옆으로 흘러가는 업체 목록입니다. 이미지를 클릭하면 새 사진으로 바꿀 수 있습니다."
+                title="단독 특전 리조트"
+                description="여행지별로 사이트에서 옆으로 흘러가는 리조트 · 코스 목록입니다. 이미지를 클릭하면 새 사진으로 바꿀 수 있습니다."
             />
             <div className="flex flex-col gap-5">
                 {categories.map((c, i) => (
@@ -66,15 +74,15 @@ export function PartnersEditor({ region, initial }: { region: string; initial: P
                         title={c.label || '(이름 없음)'}
                         actions={
                             <div className="flex gap-1">
-                                <button type="button" aria-label="카테고리 위로" className={buttonClass.secondary} disabled={i === 0} onClick={() => editor.update(move(categories, i, i - 1))}>↑</button>
-                                <button type="button" aria-label="카테고리 아래로" className={buttonClass.secondary} disabled={i === categories.length - 1} onClick={() => editor.update(move(categories, i, i + 1))}>↓</button>
-                                <button type="button" className={buttonClass.danger} onClick={() => editor.update(categories.filter((_, j) => j !== i))}>카테고리 삭제</button>
+                                <button type="button" aria-label="여행지 위로" className={buttonClass.secondary} disabled={i === 0} onClick={() => editor.update(move(categories, i, i - 1))}>↑</button>
+                                <button type="button" aria-label="여행지 아래로" className={buttonClass.secondary} disabled={i === categories.length - 1} onClick={() => editor.update(move(categories, i, i + 1))}>↓</button>
+                                <button type="button" className={buttonClass.danger} onClick={() => editor.update(categories.filter((_, j) => j !== i))}>여행지 삭제</button>
                             </div>
                         }
                     >
                         <div className="mb-4 grid gap-4 sm:grid-cols-2">
-                            <TextField label="카테고리 이름" value={c.label} onChange={(label) => setCategory(i, { label })} />
-                            <TextField label="업체 수 표시" value={c.count} onChange={(count) => setCategory(i, { count })} placeholder="예: 453+" />
+                            <TextField label="여행지 이름" value={c.label} onChange={(label) => setCategory(i, { label })} />
+                            <TextField label="개수 표시" value={c.count} onChange={(count) => setCategory(i, { count })} placeholder="예: 9곳" />
                         </div>
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
                             {c.items.map((item, j) => (
@@ -90,13 +98,13 @@ export function PartnersEditor({ region, initial }: { region: string; initial: P
                             ))}
                             <button
                                 type="button"
-                                onClick={() => setCategory(i, { items: [...c.items, { name: '', image: '' }] })}
-                                className="flex aspect-[3/4] cursor-pointer items-center justify-center rounded border border-dashed border-taupe bg-transparent text-sm text-muted hover:bg-sand"
+                                onClick={() => setCategory(i, { items: [...c.items, { name: '', image: '', desc: '' }] })}
+                                className="flex aspect-[4/3] cursor-pointer items-center justify-center rounded border border-dashed border-taupe bg-transparent text-sm text-muted hover:bg-sand"
                             >
-                                + 업체 추가
+                                + 리조트 추가
                             </button>
                         </div>
-                        <p className="mt-3 mb-0 text-xs text-muted">업체명이 비어 있는 항목은 저장 시 제외됩니다.</p>
+                        <p className="mt-3 mb-0 text-xs text-muted">이름이 비어 있는 항목은 저장 시 제외됩니다.</p>
                     </Card>
                 ))}
                 <button
@@ -105,11 +113,11 @@ export function PartnersEditor({ region, initial }: { region: string; initial: P
                     onClick={() =>
                         editor.update([
                             ...categories,
-                            { id: `cat-${Date.now().toString(36)}`, label: '새 카테고리', count: '', items: [] },
+                            { id: `cat-${Date.now().toString(36)}`, label: '새 여행지', count: '', items: [] },
                         ])
                     }
                 >
-                    + 카테고리 추가
+                    + 여행지 추가
                 </button>
             </div>
             <SaveBar {...editor} />

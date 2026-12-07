@@ -1,8 +1,7 @@
 // Landing page regions, each served at "/<id>". "/" lists them all.
 export const REGIONS = [
     { id: 'daegu', label: '대구', en: 'DAEGU' },
-    { id: 'gimhae', label: '김해', en: 'GIMHAE' },
-    { id: 'busan', label: '부산', en: 'BUSAN' },
+    { id: 'ulsan', label: '울산', en: 'ULSAN' },
     { id: 'pohang', label: '포항', en: 'POHANG' },
 ] as const;
 
