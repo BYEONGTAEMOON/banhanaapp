@@ -4,10 +4,10 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { readJson, updateJson } from './local-store';
 import { checkEnvPassword } from './session';
-import { isSupabaseConfigured, supabaseAdmin } from './supabase';
+import { getDoc, isDbConfigured, setDoc } from './db';
 
 // A password changed from the admin replaces ADMIN_PASSWORD. Delete the stored value
-// (data/admin-auth.json, or the "admin:password" row in Supabase) to fall back to the env var.
+// (data/admin-auth.json, or the "admin:password" row in site_content) to fall back to the env var.
 
 const scryptAsync = promisify(scrypt) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 
@@ -20,26 +20,16 @@ export const MIN_PASSWORD_LENGTH = 8;
 type StoredPassword = { hash: string; changedAt: number };
 
 async function readStored(): Promise<StoredPassword | null> {
-    if (!isSupabaseConfigured) return readJson<StoredPassword | null>(AUTH_FILE, null);
-
-    const { data, error } = await supabaseAdmin()
-        .from('site_content')
-        .select('value')
-        .eq('key', STORAGE_KEY)
-        .maybeSingle();
-    if (error) throw new Error(error.message);
-    return (data?.value as StoredPassword | undefined) ?? null;
+    if (!isDbConfigured) return readJson<StoredPassword | null>(AUTH_FILE, null);
+    return (await getDoc<StoredPassword>(STORAGE_KEY)) ?? null;
 }
 
 async function writeStored(value: StoredPassword) {
-    if (!isSupabaseConfigured) {
+    if (!isDbConfigured) {
         await updateJson<StoredPassword | null>(AUTH_FILE, null, () => value);
         return;
     }
-    const { error } = await supabaseAdmin()
-        .from('site_content')
-        .upsert({ key: STORAGE_KEY, value, updated_at: new Date().toISOString() });
-    if (error) throw new Error(error.message);
+    await setDoc(STORAGE_KEY, value);
 }
 
 async function hashPassword(password: string) {

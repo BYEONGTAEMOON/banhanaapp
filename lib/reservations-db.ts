@@ -2,9 +2,9 @@ import 'server-only';
 import { RESERVATIONS_FILE, readJson, updateJson } from './local-store';
 import { isRegion } from './regions';
 import { RESERVATION_STATUSES, type Reservation, type ReservationStatus } from './reservations';
-import { isSupabaseConfigured, supabaseAdmin } from './supabase';
+import { db, isDbConfigured } from './db';
 
-// Reservation storage: Supabase when configured, otherwise data/reservations.json.
+// Reservation storage: Postgres when configured, otherwise data/reservations.json.
 
 export type ReservationFilter = { q?: string; status?: string; region?: string; since?: string };
 export type NewReservation = Pick<
@@ -19,7 +19,7 @@ const EMPTY: LocalStore = { nextId: 1, rows: [] };
 const validStatus = (s?: string) =>
     RESERVATION_STATUSES.includes(s as ReservationStatus) ? (s as ReservationStatus) : undefined;
 
-// Search text is reduced to safe characters before it reaches PostgREST.
+// Search text is reduced to letters, digits, spaces and hyphens (no LIKE wildcards).
 const cleanQuery = (q?: string) =>
     (q ?? '').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().slice(0, 30);
 
@@ -29,25 +29,31 @@ const phonePattern = (q: string) => {
     return /^[\d\s-]+$/.test(q) && digits ? digits.split('').join('-?') : null;
 };
 
-function supabaseQuery(filter: ReservationFilter) {
-    let query = supabaseAdmin()
-        .from('reservations')
-        .select('*', { count: 'exact' })
-        .order('created_at', { ascending: false });
+type Row = Omit<Reservation, 'created_at'> & { created_at: Date };
+const toReservation = (r: Row): Reservation => ({ ...r, created_at: r.created_at.toISOString() });
 
+const COLUMNS = 'id::int as id, created_at, region, name, phone, wedding_month, visit_day, agree_marketing, status, memo, source';
+
+async function dbQuery(filter: ReservationFilter, from: number, to: number) {
+    const sql = await db();
+    const conds = [sql`true`];
     const status = validStatus(filter.status);
-    if (status) query = query.eq('status', status);
-    if (isRegion(filter.region)) query = query.eq('region', filter.region);
-    if (filter.since) query = query.gte('created_at', filter.since);
-
+    if (status) conds.push(sql`status = ${status}`);
+    if (isRegion(filter.region)) conds.push(sql`region = ${filter.region}`);
+    if (filter.since) conds.push(sql`created_at >= ${filter.since}`);
     const q = cleanQuery(filter.q);
     if (q) {
         const pattern = phonePattern(q);
-        query = pattern
-            ? query.filter('phone', 'imatch', pattern)
-            : query.or(`name.ilike.%${q}%,memo.ilike.%${q}%`);
+        conds.push(pattern ? sql`phone ~* ${pattern}` : sql`(name ilike ${`%${q}%`} or memo ilike ${`%${q}%`})`);
     }
-    return query;
+    const where = conds.reduce((acc, c) => sql`${acc} and ${c}`);
+    const [rows, [{ count }]] = await Promise.all([
+        sql<Row[]>`
+            select ${sql.unsafe(COLUMNS)} from reservations where ${where}
+            order by created_at desc offset ${from} limit ${to - from + 1}`,
+        sql<{ count: number }[]>`select count(*)::int as count from reservations where ${where}`,
+    ]);
+    return { rows: rows.map(toReservation), count };
 }
 
 async function localFiltered(filter: ReservationFilter): Promise<Reservation[]> {
@@ -70,13 +76,11 @@ async function localFiltered(filter: ReservationFilter): Promise<Reservation[]> 
 }
 
 export async function listReservations(filter: ReservationFilter, from: number, to: number) {
-    if (!isSupabaseConfigured) {
+    if (!isDbConfigured) {
         const all = await localFiltered(filter);
         return { rows: all.slice(from, to + 1), count: all.length };
     }
-    const { data, count, error } = await supabaseQuery(filter).range(from, to);
-    if (error) throw new Error(error.message);
-    return { rows: (data ?? []) as Reservation[], count: count ?? 0 };
+    return dbQuery(filter, from, to);
 }
 
 export async function countReservations(filter: ReservationFilter) {
@@ -84,33 +88,29 @@ export async function countReservations(filter: ReservationFilter) {
 }
 
 export async function allReservations(filter: ReservationFilter) {
-    if (!isSupabaseConfigured) return localFiltered(filter);
+    if (!isDbConfigured) return localFiltered(filter);
     const rows: Reservation[] = [];
     for (let from = 0; ; from += 1000) {
-        const { data, error } = await supabaseQuery(filter).range(from, from + 999);
-        if (error) throw new Error(error.message);
-        rows.push(...((data ?? []) as Reservation[]));
-        if (!data || data.length < 1000) return rows;
+        const page = await dbQuery(filter, from, from + 999);
+        rows.push(...page.rows);
+        if (page.rows.length < 1000) return rows;
     }
 }
 
 export async function hasRecentReservation(phone: string, region: string, since: string) {
-    if (!isSupabaseConfigured) {
+    if (!isDbConfigured) {
         const { rows } = await readJson(RESERVATIONS_FILE, EMPTY);
         return rows.some((r) => r.phone === phone && (r.region ?? 'daegu') === region && r.created_at >= since);
     }
-    const { count, error } = await supabaseAdmin()
-        .from('reservations')
-        .select('id', { count: 'exact', head: true })
-        .eq('phone', phone)
-        .eq('region', region)
-        .gte('created_at', since);
-    if (error) throw new Error(error.message);
-    return (count ?? 0) > 0;
+    const sql = await db();
+    const rows = await sql`
+        select 1 from reservations
+        where phone = ${phone} and region = ${region} and created_at >= ${since} limit 1`;
+    return rows.length > 0;
 }
 
 export async function insertReservation(input: NewReservation) {
-    if (!isSupabaseConfigured) {
+    if (!isDbConfigured) {
         await updateJson(RESERVATIONS_FILE, EMPTY, ({ nextId, rows }) => ({
             nextId: nextId + 1,
             rows: [
@@ -127,42 +127,35 @@ export async function insertReservation(input: NewReservation) {
         }));
         return;
     }
-    const { error } = await supabaseAdmin()
-        .from('reservations')
-        .insert({ ...input, agree_privacy: true });
-    // PGRST204: the "source" column hasn't been added yet (supabase/schema.sql). Keep
-    // taking reservations without it rather than failing.
-    if (error?.code === 'PGRST204' && input.source) {
-        const withoutSource = { ...input, agree_privacy: true };
-        delete withoutSource.source;
-        const retry = await supabaseAdmin().from('reservations').insert(withoutSource);
-        if (retry.error) throw new Error(retry.error.message);
-        console.error('reservations.source 칸이 없어 광고 출처 없이 저장했습니다. supabase/schema.sql을 실행하세요.');
-        return;
-    }
-    if (error) throw new Error(error.message);
+    const sql = await db();
+    await sql`
+        insert into reservations
+            (region, name, phone, wedding_month, visit_day, agree_privacy, agree_marketing, source)
+        values (${input.region}, ${input.name}, ${input.phone}, ${input.wedding_month}, ${input.visit_day},
+            true, ${input.agree_marketing}, ${input.source ? sql.json(input.source) : null})`;
 }
 
 export async function updateReservationRow(id: number, patch: ReservationPatch) {
-    if (!isSupabaseConfigured) {
+    if (!isDbConfigured) {
         await updateJson(RESERVATIONS_FILE, EMPTY, (store) => ({
             ...store,
             rows: store.rows.map((r) => (r.id === id ? { ...r, ...patch } : r)),
         }));
         return;
     }
-    const { error } = await supabaseAdmin().from('reservations').update(patch).eq('id', id);
-    if (error) throw new Error(error.message);
+    const sql = await db();
+    if (patch.status !== undefined) await sql`update reservations set status = ${patch.status} where id = ${id}`;
+    if (patch.memo !== undefined) await sql`update reservations set memo = ${patch.memo} where id = ${id}`;
 }
 
 export async function deleteReservationRow(id: number) {
-    if (!isSupabaseConfigured) {
+    if (!isDbConfigured) {
         await updateJson(RESERVATIONS_FILE, EMPTY, (store) => ({
             ...store,
             rows: store.rows.filter((r) => r.id !== id),
         }));
         return;
     }
-    const { error } = await supabaseAdmin().from('reservations').delete().eq('id', id);
-    if (error) throw new Error(error.message);
+    const sql = await db();
+    await sql`delete from reservations where id = ${id}`;
 }

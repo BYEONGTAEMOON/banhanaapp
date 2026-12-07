@@ -18,7 +18,7 @@ import { sanitize, SECTION_KEYS, type SectionKey, type SiteContent } from '@/lib
 import { RESERVATION_STATUSES, type ReservationStatus } from '@/lib/reservations';
 import { saveUpload } from '@/lib/local-store';
 import { deleteReservationRow, updateReservationRow, type ReservationPatch } from '@/lib/reservations-db';
-import { ASSET_BUCKET, isSupabaseConfigured, supabaseAdmin } from '@/lib/supabase';
+import { put } from '@vercel/blob';
 
 export type ActionResult<T = undefined> =
     | { ok: true; data?: T }
@@ -131,16 +131,19 @@ export async function uploadImage(formData: FormData): Promise<ActionResult<stri
     if (file.size > 900_000) return { ok: false, error: '이미지가 너무 큽니다.' };
 
     try {
-        if (!isSupabaseConfigured) return { ok: true, data: await saveUpload(folder, file, ext) };
-
-        const path = `${folder}/${randomUUID()}.${ext}`;
-        const storage = supabaseAdmin().storage.from(ASSET_BUCKET);
-        const { error } = await storage.upload(path, file, {
+        // Vercel Blob when connected; otherwise data/uploads/, which only works off Vercel.
+        if (!process.env.BLOB_READ_WRITE_TOKEN) {
+            if (process.env.VERCEL) {
+                return { ok: false, error: '사진 저장소가 없습니다. Vercel → Storage에서 Blob(Public)을 연결하세요.' };
+            }
+            return { ok: true, data: await saveUpload(folder, file, ext) };
+        }
+        const blob = await put(`${folder}/${randomUUID()}.${ext}`, file, {
+            access: 'public',
             contentType: file.type,
-            cacheControl: '31536000',
+            cacheControlMaxAge: 31536000,
         });
-        if (error) throw new Error(error.message);
-        return { ok: true, data: storage.getPublicUrl(path).data.publicUrl };
+        return { ok: true, data: blob.url };
     } catch (e) {
         return fail(e);
     }

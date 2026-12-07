@@ -1,6 +1,6 @@
 import 'server-only';
 import { BLOCKLIST_FILE, readJson, updateJson } from './local-store';
-import { isSupabaseConfigured, supabaseAdmin } from './supabase';
+import { getDoc, isDbConfigured, setDoc } from './db';
 
 // Phone numbers the admin blocked from the reservation form. Stored as one JSON
 // document: "admin:blocklist" in site_content, or data/blocklist.json locally.
@@ -22,25 +22,16 @@ export const formatPhone = (phone: string) => {
 export const isValidPhone = (phone: string) => /^\d{10,11}$/.test(digits(phone));
 
 export async function listBlocked(): Promise<BlockedPhone[]> {
-    if (!isSupabaseConfigured) return readJson<BlockedPhone[]>(BLOCKLIST_FILE, []);
-    const { data, error } = await supabaseAdmin()
-        .from('site_content')
-        .select('value')
-        .eq('key', STORAGE_KEY)
-        .maybeSingle();
-    if (error) throw new Error(error.message);
-    return (data?.value as BlockedPhone[] | undefined) ?? [];
+    if (!isDbConfigured) return readJson<BlockedPhone[]>(BLOCKLIST_FILE, []);
+    return (await getDoc<BlockedPhone[]>(STORAGE_KEY)) ?? [];
 }
 
 async function save(list: BlockedPhone[]) {
-    if (!isSupabaseConfigured) {
+    if (!isDbConfigured) {
         await updateJson<BlockedPhone[]>(BLOCKLIST_FILE, [], () => list);
         return;
     }
-    const { error } = await supabaseAdmin()
-        .from('site_content')
-        .upsert({ key: STORAGE_KEY, value: list, updated_at: new Date().toISOString() });
-    if (error) throw new Error(error.message);
+    await setDoc(STORAGE_KEY, list);
 }
 
 export async function isBlocked(phone: string) {

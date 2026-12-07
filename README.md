@@ -1,6 +1,6 @@
 # 반하나투어(BANHANATOUR) 허니문 박람회 랜딩 페이지
 
-Next.js 16 랜딩 페이지와 `/admin` 관리자 페이지입니다. 데이터는 Supabase에 저장하고 Vercel에 배포합니다.
+Next.js 16 랜딩 페이지와 `/admin` 관리자 페이지입니다. 데이터는 Postgres(Prisma Postgres)와 Vercel Blob에 저장하고 Vercel에 배포합니다.
 
 ## 지역별 페이지
 
@@ -28,28 +28,28 @@ Next.js 16 랜딩 페이지와 `/admin` 관리자 페이지입니다. 데이터�
 
 저장하면 사이트에 바로 반영됩니다.
 
-## 로컬 저장 모드 (Supabase 없이)
+## 로컬 저장 모드 (DB 없이)
 
-Supabase 환경변수가 비어 있으면 자동으로 이 컴퓨터의 파일에 저장합니다.
+`DATABASE_URL`이 비어 있으면 자동으로 이 컴퓨터의 파일에 저장합니다.
 
 - 관리자에서 수정한 내용: `data/site-content.json`
 - 업로드한 사진: `data/uploads/` (주소는 `/uploads/...`)
 - 신청 명단: `data/reservations.json` (개인정보라 git에 올라가지 않음)
 
-`npm run dev`나 `npm run start`로 한 컴퓨터에서 돌릴 때만 동작합니다. **Vercel에서는 파일을 저장할 수 없으므로** 배포 전에 아래 Supabase 설정을 하세요. Supabase 값을 넣으면 자동으로 Supabase를 사용합니다. 로컬에 저장한 내용은 자동으로 옮겨지지 않습니다.
+`npm run dev`나 `npm run start`로 한 컴퓨터에서 돌릴 때만 동작합니다. **Vercel에서는 파일을 저장할 수 없으므로** 배포 전에 아래 저장소 연결을 하세요. 로컬에 저장한 내용은 자동으로 옮겨지지 않습니다.
 
 ## 처음 설정하기
 
-1. **Supabase 프로젝트 만들기**: [supabase.com](https://supabase.com)에서 새 프로젝트를 만듭니다.
-2. **테이블 만들기**: Supabase → SQL Editor에 [`supabase/schema.sql`](supabase/schema.sql) 내용을 붙여넣고 실행합니다.
-   신청 테이블, 콘텐츠 테이블, 이미지 저장용 `assets` 버킷이 만들어집니다.
-3. **환경변수 설정**: `.env.example`을 `.env.local`로 복사하고 값을 채웁니다.
-   - `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`: Supabase → Project Settings → API
+1. **DB 연결**: Vercel → Project → Storage → **Prisma Postgres**를 만들고 이 프로젝트에 연결합니다. `DATABASE_URL`이 자동으로 들어갑니다. 테이블은 첫 접속 때 자동으로 만들어집니다.
+2. **사진 저장소 연결**: Vercel → Storage → **Blob**을 만들 때 접근 방식을 **Public**으로 고르고 이 프로젝트에 연결합니다. `BLOB_READ_WRITE_TOKEN`이 자동으로 들어갑니다.
+3. **환경변수 입력**: Vercel → Project → Settings → Environment Variables에 넣습니다.
    - `ADMIN_PASSWORD`: 관리자 로그인 비밀번호 (길고 추측하기 어렵게)
    - `ADMIN_SESSION_SECRET`: `openssl rand -base64 32`로 만든 임의 문자열
-4. **Vercel에도 같은 환경변수 입력**: Vercel → Project → Settings → Environment Variables에 위 4개를 넣고 다시 배포합니다.
+4. **다시 배포(Redeploy)** 합니다. 환경변수는 다시 배포해야 반영됩니다.
 
-> `SUPABASE_SERVICE_ROLE_KEY`는 모든 데이터에 접근할 수 있는 키입니다. 깃에 올리거나 다른 사람에게 공유하지 마세요.
+로컬에서도 같은 DB를 쓰려면 Vercel의 `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN` 값을 `.env.local`에 복사합니다.
+
+> `DATABASE_URL`과 `BLOB_READ_WRITE_TOKEN`은 모든 데이터에 접근할 수 있는 값입니다. 깃에 올리거나 다른 사람에게 공유하지 마세요.
 
 DB에 아직 저장된 값이 없는 항목은 코드에 있는 기본값(`lib/site-content.ts`)으로 표시됩니다.
 
@@ -69,7 +69,7 @@ DB에 아직 저장된 값이 없는 항목은 코드에 있는 기본값(`lib/s
 
 - 픽셀: 모든 공개 페이지 PageView, 지역 페이지 ViewContent, 신청 완료 시 주소가 `/<지역>?rsvp=done`으로 바뀌고 PageView + Lead(고급 매칭 포함)
 - 전환 API: 신청이 저장되면 서버도 같은 이벤트 ID로 Lead를 보냅니다(메타가 중복 제거). Vercel 환경변수 `META_CAPI_TOKEN`이 있어야 동작합니다.
-- 광고 출처: 광고 주소의 `utm_*`, `fbclid`, `gclid`를 30일간 기억했다가 신청과 함께 저장합니다. 관리자 신청 명단의 "유입" 칸과 CSV에 나옵니다. Supabase에 `source` 칸이 필요합니다(`supabase/schema.sql`).
+- 광고 출처: 광고 주소의 `utm_*`, `fbclid`, `gclid`를 30일간 기억했다가 신청과 함께 저장합니다. 관리자 신청 명단의 "유입" 칸과 CSV에 나옵니다. 
 
 ## 개발
 
@@ -86,5 +86,5 @@ npm run lint
 - `app/_content.ts`: 코드로만 관리하는 고정 문구(혜택, 안전한 여행사 카드, 약속, FAQ 등)
 - `app/actions.ts`: 사전예약 접수
 - `app/admin/`: 관리자 화면과 Server Actions
-- `lib/`: 데이터 형식·기본값, Supabase 클라이언트, 로그인 세션
+- `lib/`: 데이터 형식·기본값, DB 연결(`lib/db.ts`), 로그인 세션
 - `proxy.ts`: 로그인하지 않은 `/admin` 접근을 로그인 페이지로 보냄

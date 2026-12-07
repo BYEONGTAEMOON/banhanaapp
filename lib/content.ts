@@ -9,7 +9,7 @@ import {
     type SectionKey,
     type SiteContent,
 } from './site-content';
-import { isSupabaseConfigured, supabaseAdmin } from './supabase';
+import { db, isDbConfigured, setDoc } from './db';
 
 export const CONTENT_TAG = 'site-content';
 
@@ -19,17 +19,17 @@ const storageKey = (region: RegionId, key: SectionKey) => `${region}:${key}`;
 type StoredSections = Record<string, unknown>;
 
 async function readStored(region: RegionId): Promise<StoredSections> {
-    if (!isSupabaseConfigured) return readJson<StoredSections>(CONTENT_FILE, {});
+    if (!isDbConfigured) return readJson<StoredSections>(CONTENT_FILE, {});
 
-    const { data, error } = await supabaseAdmin()
-        .from('site_content')
-        .select('key, value')
-        .like('key', `${region}:%`);
-    if (error) {
-        console.error('site_content 조회 실패:', error.message);
+    try {
+        const sql = await db();
+        const rows = await sql<{ key: string; value: unknown }[]>`
+            select key, value from site_content where key like ${`${region}:%`}`;
+        return Object.fromEntries(rows.map((row) => [row.key, row.value]));
+    } catch (e) {
+        console.error('site_content 조회 실패:', (e as Error).message);
         return {};
     }
-    return Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
 }
 
 // Stored sections override the region's defaults one by one; missing or broken ones fall back.
@@ -60,19 +60,16 @@ export async function getContentUpdatedAt(region: RegionId): Promise<string | nu
     'use cache';
     cacheLife('max');
     cacheTag(CONTENT_TAG);
-    if (!isSupabaseConfigured) return null;
-    const { data, error } = await supabaseAdmin()
-        .from('site_content')
-        .select('updated_at')
-        .like('key', `${region}:%`)
-        .order('updated_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-    if (error) {
-        console.error('site_content 수정 시각 조회 실패:', error.message);
+    if (!isDbConfigured) return null;
+    try {
+        const sql = await db();
+        const rows = await sql<{ updated_at: Date | null }[]>`
+            select max(updated_at) as updated_at from site_content where key like ${`${region}:%`}`;
+        return rows[0]?.updated_at?.toISOString() ?? null;
+    } catch (e) {
+        console.error('site_content 수정 시각 조회 실패:', (e as Error).message);
         return null;
     }
-    return data?.updated_at ?? null;
 }
 
 export async function saveSection<K extends SectionKey>(
@@ -81,12 +78,9 @@ export async function saveSection<K extends SectionKey>(
     value: SiteContent[K],
 ) {
     const id = storageKey(region, key);
-    if (!isSupabaseConfigured) {
+    if (!isDbConfigured) {
         await updateJson<StoredSections>(CONTENT_FILE, {}, (data) => ({ ...data, [id]: value }));
         return;
     }
-    const { error } = await supabaseAdmin()
-        .from('site_content')
-        .upsert({ key: id, value, updated_at: new Date().toISOString() });
-    if (error) throw new Error(error.message);
+    await setDoc(id, value);
 }

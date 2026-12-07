@@ -1,10 +1,9 @@
 import type { NextConfig } from 'next';
 
-// Only this project's Supabase Storage may be resized by the image optimizer, so it can't
-// be used to proxy (and bill for) images from other Supabase projects.
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-    ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-    : null;
+// Only this project's Blob store may be resized by the image optimizer, so it can't be used
+// to proxy (and bill for) images from other stores. The token reads
+// "vercel_blob_rw_<storeId>_<secret>"; the store is served from <storeId>.public.blob.vercel-storage.com.
+const blobStoreId = process.env.BLOB_READ_WRITE_TOKEN?.split('_')[3]?.toLowerCase();
 
 const nextConfig: NextConfig = {
     devIndicators: false,
@@ -29,9 +28,9 @@ const nextConfig: NextConfig = {
         ];
     },
     images: {
-        // Partner photos uploaded from the admin live in Supabase Storage.
-        remotePatterns: supabaseHost
-            ? [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/**' }]
+        // Photos uploaded from the admin live in Vercel Blob.
+        remotePatterns: blobStoreId
+            ? [{ protocol: 'https', hostname: `${blobStoreId}.public.blob.vercel-storage.com`, pathname: '/**' }]
             : [],
     },
     experimental: {

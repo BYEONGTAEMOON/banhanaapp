@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-// Local-file backend used while Supabase isn't configured.
+// Local-file backend used while no database (DATABASE_URL) is configured.
 // Works with `next dev` / `next start` on one machine; Vercel's filesystem is read-only.
 
 const DATA_DIR = path.join(process.cwd(), 'data');

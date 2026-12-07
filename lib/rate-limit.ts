@@ -1,7 +1,7 @@
 import 'server-only';
 import { headers } from 'next/headers';
 import { RATE_LIMIT_FILE, readJson, updateJson } from './local-store';
-import { isSupabaseConfigured, supabaseAdmin } from './supabase';
+import { getDoc, isDbConfigured, setDoc } from './db';
 
 // Sliding-window attempt counters per client, one JSON document per bucket:
 // "ratelimit:<bucket>" in site_content, or data/rate-limits.json locally.
@@ -15,25 +15,16 @@ type LocalFile = Record<string, Attempts>;
 const storageKey = (bucket: string) => `ratelimit:${bucket}`;
 
 async function read(bucket: string): Promise<Attempts> {
-    if (!isSupabaseConfigured) return (await readJson<LocalFile>(RATE_LIMIT_FILE, {}))[bucket] ?? {};
-    const { data, error } = await supabaseAdmin()
-        .from('site_content')
-        .select('value')
-        .eq('key', storageKey(bucket))
-        .maybeSingle();
-    if (error) throw new Error(error.message);
-    return (data?.value as Attempts | undefined) ?? {};
+    if (!isDbConfigured) return (await readJson<LocalFile>(RATE_LIMIT_FILE, {}))[bucket] ?? {};
+    return (await getDoc<Attempts>(storageKey(bucket))) ?? {};
 }
 
 async function write(bucket: string, attempts: Attempts) {
-    if (!isSupabaseConfigured) {
+    if (!isDbConfigured) {
         await updateJson<LocalFile>(RATE_LIMIT_FILE, {}, (all) => ({ ...all, [bucket]: attempts }));
         return;
     }
-    const { error } = await supabaseAdmin()
-        .from('site_content')
-        .upsert({ key: storageKey(bucket), value: attempts, updated_at: new Date().toISOString() });
-    if (error) throw new Error(error.message);
+    await setDoc(storageKey(bucket), attempts);
 }
 
 // Drops attempts older than the window so the document stays small.

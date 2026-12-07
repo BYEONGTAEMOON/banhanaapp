@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { isSupabaseConfigured } from '@/lib/supabase';
+import { isDbConfigured } from '@/lib/db';
 import { logout } from '../actions';
 import { IdleGuard } from './idle-guard';
 import { Sidebar } from './sidebar';
@@ -13,10 +13,10 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
                 <Sidebar logout={logout} />
             </Suspense>
             <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
-                {!isSupabaseConfigured && (
+                {!isDbConfigured && (
                     <div className="mb-6 rounded border border-taupe bg-sand px-4 py-3 text-[13px] text-body">
                         로컬 저장 모드: 내용은 <code>data/</code> 폴더, 사진은 <code>data/uploads/</code>에 저장됩니다.
-                        Vercel에서는 저장되지 않으니 배포 전에 Supabase를 설정하세요.
+                        Vercel에서는 저장되지 않으니 배포 전에 Vercel → Storage에서 Postgres와 Blob을 연결하세요.
                     </div>
                 )}
                 <div className="mx-auto max-w-[960px]">{children}</div>
