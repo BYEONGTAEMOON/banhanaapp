@@ -2,25 +2,20 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Faq } from './_components/faq';
-import { BenefitsSection, Eyebrow, JsonLd, SectionTitle, SiteFooter, SiteHeader, WhySection } from './_components/sections';
+import { BenefitsSection, DestinationsSection, Eyebrow, JsonLd, SectionTitle, SiteFooter, SiteHeader, WhySection } from './_components/sections';
 // Static imports carry a content hash, so replacing the file always shows the new image.
 import homeHeroImage from '@/public/assets/home-hero.jpg';
 // Region cards show this unless a region's hero photo was uploaded from the admin.
 import regionCardImage from '@/public/assets/region-card.jpg';
 import { loadFairs, startLabel } from '@/lib/fairs';
-import { regionPath } from '@/lib/regions';
-import { homeJsonLd, pageMetadata } from '@/lib/seo';
+import { REGION_LABELS, regionPath } from '@/lib/regions';
+import { HOME_SEO, homeJsonLd, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-    title: '반하나투어 허니문 박람회 | 대구·울산·포항',
-    description:
-        '대구·울산·포항 허니문 박람회(신혼여행 박람회) 일정과 혜택을 확인하세요. 허니문 10년 이상 전문가의 1:1 맞춤 상담, 평균 10% 견적 할인, 발리·코사무이·몰디브·하와이·유럽 얼리버드 특가를 반하나투어에서 만나보세요.',
-    path: '/',
-    ogDescription: '대구·울산·포항 허니문 박람회 일정, 참가 신청 및 신혼여행 단독 특전을 확인하세요.',
-});
+export const metadata: Metadata = pageMetadata({ ...HOME_SEO, path: '/' });
 
 const NAV = [
     { href: '#regions', label: '지역별 일정' },
+    { href: '#destinations', label: '인기 여행지' },
     { href: '#benefits', label: '혜택' },
     { href: '#faq', label: '자주 묻는 질문' },
 ];
@@ -45,13 +40,14 @@ export default async function Home() {
                         BANHANATOUR HONEYMOON FAIR · VOL.2026
                     </div>
                     <h1 className="m-0 text-[clamp(40px,5.6vw,60px)] leading-[1.18] font-bold tracking-[-.02em] text-balance">
-                        대구·울산·포항
+                        {REGION_LABELS}
                         <br />
-                        <span className="text-primary">허니문</span> 박람회
+                        <span className="text-primary">허니문</span>박람회
                     </h1>
                     <p className="m-0 max-w-[440px] text-[17px] leading-[1.75] text-body text-pretty">
-                        상상 그 이상의 신혼여행, 반하나투어 허니문 박람회.
-                        가까운 지역을 골라 무료로 사전예약하세요.
+                        몰디브·발리·하와이 허니문부터 유럽 신혼여행까지, 반하나투어
+                        허니문박람회에서 한 번에 비교 상담하세요. 가까운 지역을 골라
+                        무료로 사전예약하세요.
                     </p>
 
                     {/* One row per fair, linking straight to its page. */}
@@ -67,7 +63,7 @@ export default async function Home() {
                                     </span>
                                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                                         <span className="text-lg font-semibold">
-                                            {f.label} 허니문 박람회
+                                            {f.label} 허니문박람회
                                         </span>
                                         <span className="truncate text-[13px] text-muted">
                                             {f.event.dateMain} · {f.location.placeName}
@@ -103,7 +99,7 @@ export default async function Home() {
                 <div className="relative aspect-[4/5] max-h-[720px] w-full justify-self-center">
                     <Image
                         src={homeHeroImage}
-                        alt="반하나투어 허니문 박람회"
+                        alt="바다 절벽을 따라 이어지는 휴양지 리조트의 인피니티 풀"
                         fill
                         preload
                         sizes="(max-width: 1000px) 100vw, 560px"
@@ -117,13 +113,13 @@ export default async function Home() {
                 <div className="mx-auto max-w-[1200px] px-6 py-24">
                     <div className="mb-12 flex flex-col items-center gap-3.5 text-center">
                         <Eyebrow>SCHEDULE</Eyebrow>
-                        <SectionTitle>지역별 박람회 일정</SectionTitle>
+                        <SectionTitle>지역별 허니문박람회 일정</SectionTitle>
                         <p className="m-0 text-[15px] text-muted">
-                            방문하실 지역을 선택하면 일정 확인과 사전예약을 할 수
-                            있어요.
+                            {REGION_LABELS} 신혼여행박람회 중 방문하실 지역을 선택하면
+                            일정 확인과 사전예약을 할 수 있어요.
                         </p>
                         <Link href="/schedule" className="text-sm text-primary underline underline-offset-4">
-                            허니문 박람회 일정 한눈에 보기
+                            허니문박람회 일정 한눈에 보기
                         </Link>
                     </div>
                     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-5">
@@ -137,7 +133,7 @@ export default async function Home() {
                                     <div className="relative aspect-[4/3] bg-parchment">
                                         <Image
                                             src={f.hero.image || regionCardImage}
-                                            alt={f.hero.alt}
+                                            alt={f.hero.image ? f.hero.alt : `${f.label} 허니문박람회 – 바다 절벽 위 리조트 인피니티 풀`}
                                             fill
                                             sizes="(max-width: 640px) 100vw, 300px"
                                             className="object-cover"
@@ -149,7 +145,7 @@ export default async function Home() {
                                                 {f.en}
                                             </div>
                                             <h3 className="m-0 text-2xl font-bold">
-                                                {f.label} 허니문 박람회
+                                                {f.label} 허니문박람회
                                             </h3>
                                         </div>
                                         <dl className="m-0 flex flex-col gap-3 border-t border-line pt-4">
@@ -211,6 +207,8 @@ export default async function Home() {
                 </div>
             </section>
 
+            <DestinationsSection />
+
             <WhySection />
 
             <BenefitsSection title="사전등록 고객에게만" />
@@ -233,7 +231,7 @@ export default async function Home() {
                         Bon voyage
                     </div>
                     <h2 className="m-0 text-[clamp(32px,4vw,48px)] leading-[1.3] font-bold text-white">
-                        가까운 박람회를
+                        가까운 허니문박람회를
                         <br />
                         예약하세요
                     </h2>
@@ -248,7 +246,7 @@ export default async function Home() {
                                 href={regionPath(f.id)}
                                 className="rounded border border-champagne/60 px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-white/10 hover:text-white"
                             >
-                                {f.label}
+                                {f.label} 허니문박람회
                                 {startLabel(f.event.dateMain) && ` · ${startLabel(f.event.dateMain)}`}
                             </Link>
                         ))}

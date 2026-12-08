@@ -1,3 +1,5 @@
+import { REGION_LABELS } from '@/lib/regions';
+
 export const NAV = [
     { href: '#benefits', label: '혜택' },
     { href: '#partners', label: '특가 프로모션' },
@@ -127,6 +129,31 @@ export const TRUST: { title: string; desc: string }[] = [
     },
 ];
 
+// "인기 허니문 여행지" cards on "/". Only perks and resorts the site already lists
+// (BENEFITS above, the partner resorts in lib/site-content.ts).
+export const DESTINATIONS: { en: string; title: string; desc: string }[] = [
+    {
+        en: 'MALDIVES',
+        title: '몰디브 허니문',
+        desc: '투명한 라군 위 프라이빗 리조트에서 보내는 휴양형 신혼여행. 올인클루시브 리조트부터 액티비티가 풍부한 대형 리조트까지 예산에 맞춰 비교해 드립니다.',
+    },
+    {
+        en: 'BALI',
+        title: '발리 허니문',
+        desc: '프라이빗 풀빌라와 단독 차량·단독 가이드, 허니문 스냅촬영, 전 일정 데일리 마사지까지 반하나투어 단독 특전으로 준비합니다.',
+    },
+    {
+        en: 'HAWAII',
+        title: '하와이 허니문',
+        desc: '와이키키 오션뷰 리조트에서 휴양과 액티비티를 함께 즐기는 신혼여행. 리조트별 위치와 견적을 1:1로 비교해 드립니다.',
+    },
+    {
+        en: 'EUROPE',
+        title: '유럽 신혼여행',
+        desc: '서유럽·동유럽·남유럽·스페인 허니문 전용투어와 스위스 융프라우 등정권 특전까지, 나라별 동선을 꼼꼼하게 설계합니다.',
+    },
+];
+
 // "허니문 걱정 노놉" promises, listed next to the reservation form.
 export const PROMISES = [
     '어디든지 가고 싶은 지역 말씀해 주세요.',
@@ -137,8 +164,12 @@ export const PROMISES = [
 
 export const FAQS = [
     {
-        q: '허니문 박람회에 방문하면 어떤 혜택이 있나요?',
+        q: '허니문박람회에 방문하면 어떤 혜택이 있나요?',
         a: '허니문 10년 이상 경력의 전문가와 1:1 맞춤 상담을 받으실 수 있습니다. 발리 · 코사무이 · 몰디브 · 하와이 · 유럽 등 지역별 얼리버드 특가와 단독 특전, 현장 계약 추가 할인, 26인치 여행용 캐리어 증정 혜택을 한자리에서 확인해 보세요.',
+    },
+    {
+        q: '허니문박람회 일정은 어디서 확인하나요?',
+        a: `${REGION_LABELS} 허니문박람회(신혼여행박람회)의 날짜와 장소는 허니문박람회 일정 페이지와 각 지역 페이지에서 확인하실 수 있습니다. 방문하실 지역을 골라 무료로 사전예약하시면 허니문 전문 담당자가 확인 연락을 드립니다.`,
     },
     {
         q: '다른 곳에서 받은 견적과 비교해도 되나요?',

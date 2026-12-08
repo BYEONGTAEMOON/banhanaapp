@@ -20,7 +20,7 @@ import { googleMapEmbedUrl, naverMapUrl, tickerText } from '@/lib/site-content';
 
 function Stars({ className }: { className: string }) {
     return (
-        <div className={`text-rose ${className}`} aria-label="별점 5점">
+        <div role="img" className={`text-rose ${className}`} aria-label="별점 5점">
             ★★★★★
         </div>
     );
@@ -31,6 +31,9 @@ export async function Landing({ region }: { region: RegionId }) {
     const [content, today] = await Promise.all([getSiteContent(region), kstToday()]);
     const { event, hero, reviews, seats, location, form, ticker, partners } = content;
     const seatsPct = `${Math.round(((seats.total - seats.left) / seats.total) * 100)}%`;
+    const { label } = regionInfo(region);
+    // Until the admin fills in the venue it reads "… (추후 안내)".
+    const venueKnown = !location.placeName.includes('추후');
 
     return (
         <ReservationProvider>
@@ -44,7 +47,7 @@ export async function Landing({ region }: { region: RegionId }) {
                 <JsonLd data={regionJsonLd(region, content, today)} />
 
                 <main>
-                {/* Breadcrumb: 홈 › 대구 허니문 박람회 */}
+                {/* Breadcrumb: 전체 박람회 › 대구 허니문박람회 */}
                 <nav aria-label="현재 위치" className="mx-auto max-w-[1200px] px-6 pt-6 text-[13px] text-muted">
                     <ol className="m-0 flex list-none gap-1.5 p-0">
                         <li>
@@ -54,7 +57,7 @@ export async function Landing({ region }: { region: RegionId }) {
                         </li>
                         <li aria-hidden="true">›</li>
                         <li aria-current="page" className="text-body">
-                            {regionInfo(region).label} 허니문 박람회
+                            {label} 허니문박람회
                         </li>
                     </ol>
                 </nav>
@@ -228,7 +231,7 @@ export async function Landing({ region }: { region: RegionId }) {
                                 />
                             </div>
                             <div className="flex flex-col gap-6">
-                                <Eyebrow>REVIEWS · 허니문 고객 후기</Eyebrow>
+                                <Eyebrow as="h2">REVIEWS · 허니문 고객 후기</Eyebrow>
                                 <Stars className="tracking-[4px]" />
                                 <blockquote className="m-0 text-[clamp(22px,2.4vw,30px)] leading-[1.6] font-medium text-pretty">
                                     “같은 리조트, 같은 일정인데 다른 박람회
@@ -300,6 +303,11 @@ export async function Landing({ region }: { region: RegionId }) {
                                 <SectionTitle className="leading-normal">
                                     오시는 길
                                 </SectionTitle>
+                                {venueKnown && (
+                                    <p className="m-0 text-[15px] leading-[1.7] break-keep text-muted">
+                                        {label} 허니문박람회는 {location.placeName}에서 열립니다.
+                                    </p>
+                                )}
                             </div>
                             <div className="flex flex-col gap-2">
                                 <div className="text-[13px] font-semibold tracking-widest text-mauve">

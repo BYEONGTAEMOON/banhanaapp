@@ -84,7 +84,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         dateMain: '1.9 (토) – 1.10 (일)',
         dateSub: '',
     },
-    hero: { image: '', alt: '대구 허니문 박람회' },
+    hero: { image: '', alt: '대구 허니문박람회 – 수상 방갈로와 야자수가 보이는 리조트 수영장' },
     // Sample reviews: replace them with real ones from the admin before launch.
     reviews: [
         {
@@ -293,7 +293,7 @@ export function defaultContent(region: RegionId): SiteContent {
         event: fair
             ? { ...DEFAULT_CONTENT.event, ...fair.event }
             : { ...DEFAULT_CONTENT.event, titleLine1: label, dateMain: '일정 추후 안내' },
-        hero: { ...DEFAULT_CONTENT.hero, alt: `${label} 허니문 박람회` },
+        hero: { ...DEFAULT_CONTENT.hero, alt: `${label} 허니문박람회 – 수상 방갈로와 야자수가 보이는 리조트 수영장` },
         location: fair
             ? { ...DEFAULT_CONTENT.location, ...fair.location }
             : {

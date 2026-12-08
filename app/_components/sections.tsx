@@ -1,7 +1,7 @@
 // Building blocks shared by the region landing pages and the "/" overview.
 import Link from 'next/link';
 import { REGIONS, regionPath } from '@/lib/regions';
-import { BENEFITS, WHY } from '../_content';
+import { BENEFITS, DESTINATIONS, WHY } from '../_content';
 
 // Schema.org data for search engines; `<` is escaped so content can't close the tag.
 export function JsonLd({ data }: { data: object }) {
@@ -32,7 +32,7 @@ export function SiteHeader({
                         {brand}
                     </span>
                     <span className="hidden text-[13px] text-muted sm:inline">
-                        허니문 박람회
+                        허니문박람회
                     </span>
                 </a>
                 <nav
@@ -56,19 +56,22 @@ export function SiteHeader({
     );
 }
 
+// Small label above a section title. `as="h2"` when it is the section's only heading.
 export function Eyebrow({
     children,
     className = 'text-gold',
+    as: Tag = 'div',
 }: {
     children: React.ReactNode;
     className?: string;
+    as?: 'div' | 'h2';
 }) {
     return (
-        <div
-            className={`text-[13px] tracking-[.3em] ${className}`}
+        <Tag
+            className={`m-0 text-[13px] font-normal tracking-[.3em] ${className}`}
         >
             {children}
-        </div>
+        </Tag>
     );
 }
 
@@ -125,6 +128,36 @@ export function WhySection() {
                         </div>
                     </div>
                 ))}
+            </div>
+        </section>
+    );
+}
+
+// Popular honeymoon destinations, each with what the fair can arrange there.
+export function DestinationsSection() {
+    return (
+        <section id="destinations" className="mx-auto max-w-[1200px] px-6 py-24">
+            <div className="mb-12 flex flex-col items-center gap-3.5 text-center">
+                <Eyebrow>HONEYMOON DESTINATIONS</Eyebrow>
+                <SectionTitle>인기 허니문 여행지 비교 상담</SectionTitle>
+                <p className="m-0 max-w-[620px] text-[15px] leading-[1.7] break-keep text-muted text-balance">
+                    허니문박람회에서 몰디브·발리·하와이 허니문과 유럽 신혼여행을 한자리에서 비교해 보세요.
+                    여행지별 특가와 단독 특전을 전문가가 1:1로 안내합니다.
+                </p>
+            </div>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-4">
+                {DESTINATIONS.map((d) => (
+                    <article key={d.title} className="flex flex-col gap-2 border border-line bg-paper p-6">
+                        <div className="text-xs tracking-[.2em] text-gold">{d.en}</div>
+                        <h3 className="m-0 text-xl leading-[1.4] font-bold break-keep">{d.title}</h3>
+                        <p className="m-0 text-sm leading-[1.7] break-keep text-muted">{d.desc}</p>
+                    </article>
+                ))}
+            </div>
+            <div className="mt-10 text-center">
+                <Link href="/schedule" className="text-sm text-primary underline underline-offset-4">
+                    지역별 허니문박람회 일정 확인하기
+                </Link>
             </div>
         </section>
     );
@@ -200,7 +233,7 @@ export function SiteFooter() {
                         BANHANATOUR
                     </div>
                     {/* Every fair page links to the others and to the overview. */}
-                    <nav aria-label="지역별 허니문 박람회">
+                    <nav aria-label="지역별 허니문박람회">
                         <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
                             <li>
                                 <Link href="/" className="text-petal-ink hover:text-petal-ink">
@@ -209,13 +242,13 @@ export function SiteFooter() {
                             </li>
                             <li>
                                 <Link href="/schedule" className="text-petal-ink hover:text-petal-ink">
-                                    허니문 박람회 일정
+                                    허니문박람회 일정
                                 </Link>
                             </li>
                             {REGIONS.map((r) => (
                                 <li key={r.id}>
                                     <Link href={regionPath(r.id)} className="text-petal-ink hover:text-petal-ink">
-                                        {r.label} 허니문 박람회
+                                        {r.label} 허니문박람회
                                     </Link>
                                 </li>
                             ))}

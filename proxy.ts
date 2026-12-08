@@ -31,6 +31,13 @@ export function proxy(request: NextRequest) {
     // Unknown slugs are rejected here, before rendering starts. Files ("/favicon.ico")
     // and framework paths ("/_next", "/__nextjs…") pass through.
     const slug = pathname.slice(1);
+    // "/Daegu" → "/daegu" (301), so a mistyped or shared mixed-case link keeps one URL.
+    const lower = slug.toLowerCase();
+    if (lower !== slug && (isRegion(lower) || PAGES.has(lower))) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/${lower}`;
+        return NextResponse.redirect(url, 301);
+    }
     if (!isRegion(slug) && !PAGES.has(slug) && !slug.includes('.') && !slug.startsWith('_')) {
         return NextResponse.rewrite(new URL('/_not-found', request.url), { status: 404 });
     }

@@ -9,7 +9,7 @@ const GAP = 20;
 
 function Stars() {
     return (
-        <div className="text-[13px] tracking-[3px] text-rose" aria-label="별점 5점">
+        <div role="img" className="text-[13px] tracking-[3px] text-rose" aria-label="별점 5점">
             ★★★★★
         </div>
     );

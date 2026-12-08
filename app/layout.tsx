@@ -1,7 +1,7 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
+import { DEFAULT_OG_IMAGE, HOME_SEO, SITE_NAME, SITE_URL } from '@/lib/seo';
 import { Tracking } from './_components/tracking';
 import './globals.css';
 
@@ -11,13 +11,16 @@ export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     applicationName: SITE_NAME,
     title: SITE_NAME,
-    description:
-        '허니문 10년 이상 전문가와 1:1 맞춤 상담하세요. 사전예약 시 평균 10% 견적 할인과 발리·코사무이·몰디브·하와이·유럽 얼리버드 특가를 드립니다.',
+    description: HOME_SEO.description,
     openGraph: { type: 'website', locale: 'ko_KR', siteName: SITE_NAME, images: [DEFAULT_OG_IMAGE] },
     twitter: { card: 'summary_large_image', images: [DEFAULT_OG_IMAGE.url] },
     verification: {
         other: {
-            'naver-site-verification': 'de2c1ca39ab7134de43918804473a3cc964aa4c0',
+            // Both Naver Search Advisor registrations; drop one only after it is removed there.
+            'naver-site-verification': [
+                '15ce7085dda37415e1b840d405fa0e4e840102fc',
+                'de2c1ca39ab7134de43918804473a3cc964aa4c0',
+            ],
             'facebook-domain-verification': 'rm209f2v0nab67d7oq379mejtduxdt',
         },
     },

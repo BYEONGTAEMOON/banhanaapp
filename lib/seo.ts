@@ -3,7 +3,7 @@
 import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { FAQS } from '@/app/_content';
-import { regionInfo, regionPath, type RegionId } from './regions';
+import { REGION_LABELS, regionInfo, regionPath, type RegionId } from './regions';
 import type { SiteContent } from './site-content';
 
 // Canonical origin: NEXT_PUBLIC_SITE_URL once the domain is connected, else the Vercel
@@ -14,7 +14,9 @@ export const SITE_URL = (
         ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
         : 'http://localhost:3000')
 ).replace(/\/$/, '');
-export const SITE_NAME = '반하나투어 허니문 박람회';
+export const SITE_NAME = '반하나투어 허니문박람회';
+// Brand as it ends each region page title ("대구 허니문박람회 | 반하나투어").
+export const BRAND = '반하나투어';
 // Date the site went live; stands in for "last updated" where nothing was saved yet.
 export const SITE_PUBLISHED = '2026-10-20T00:00:00+09:00';
 
@@ -23,8 +25,22 @@ export const DEFAULT_OG_IMAGE = {
     url: '/og/banhanatour.jpg',
     width: 1200,
     height: 630,
-    alt: 'BANHANATOUR 반하나투어 허니문 박람회',
+    alt: 'BANHANATOUR 반하나투어 허니문박람회',
 };
+
+// "/": title, description and share copy.
+export const HOME_SEO = {
+    title: `${SITE_NAME} | ${REGION_LABELS}`,
+    description: `${REGION_LABELS} 허니문박람회 일정과 혜택을 확인하세요. 몰디브, 발리, 하와이, 유럽 등 인기 신혼여행지 상담부터 허니문 특가와 다양한 계약 혜택까지 반하나투어에서 만나보세요.`,
+    ogDescription: `${REGION_LABELS} 허니문박람회 일정과 신혼여행 특가 혜택을 확인하세요. 인기 허니문 지역 비교 상담과 다양한 박람회 혜택을 제공합니다.`,
+};
+
+// "/schedule" title; the description adds the current dates (see app/schedule/page.tsx).
+export const SCHEDULE_TITLE = `${REGION_LABELS} 허니문박람회 일정 | ${BRAND}`;
+export const SCHEDULE_DESCRIPTION = `${REGION_LABELS} 허니문박람회(신혼여행박람회) 일정을 한눈에 확인하세요. 지역별 장소와 시간, 무료 사전예약 혜택을 안내합니다.`;
+
+// "대구 허니문박람회 | 반하나투어"
+export const regionTitle = (region: RegionId) => `${regionInfo(region).label} 허니문박람회 | ${BRAND}`;
 
 // Business details as printed in the site footer.
 const ORGANIZATION = {
@@ -36,6 +52,8 @@ const ORGANIZATION = {
     taxID: '199-86-00338',
     telephone: '+82-10-8827-0696',
     url: SITE_URL,
+    logo: `${SITE_URL}/icon.png`,
+    image: `${SITE_URL}${DEFAULT_OG_IMAGE.url}`,
     address: {
         '@type': 'PostalAddress',
         streetAddress: '자유평화로 11, 2층(범천동, 누리엔)',
@@ -61,6 +79,8 @@ export function pageMetadata({ title, description, path, ogTitle, ogDescription,
     return {
         title: { absolute: title },
         description,
+        // Lets Google show the large share image in results and Discover.
+        robots: { index: true, follow: true, 'max-image-preview': 'large' },
         alternates: { canonical: path, types: { 'application/rss+xml': '/rss.xml' } },
         openGraph: {
             type: 'website',
@@ -87,8 +107,8 @@ export function regionDescription(region: RegionId, { event, location }: SiteCon
     const { label } = regionInfo(region);
     const when = isPlaceholder(event.dateMain) ? '' : ` ${event.dateMain}`;
     const where = isPlaceholder(location.placeName) ? '' : `, ${location.placeName}`;
-    // People search "대구 허니문 박람회", "대구허니문박람회" and "대구 신혼여행 박람회", so the description carries them.
-    return `${label} 허니문 박람회${when}${where}. ${label}허니문박람회 · ${label} 신혼여행 박람회 사전예약으로 허니문 전문가 1:1 맞춤 상담, 평균 10% 견적 할인, 발리·코사무이·몰디브·하와이·유럽 얼리버드 특가를 반하나투어에서 확인하세요.`;
+    // "대구 허니문박람회 1.9 (토) – 1.10 (일), 대구 신세계백화점 일정과 혜택을 확인하세요. …"
+    return `${label} 허니문박람회${when}${where} 일정과 혜택을 확인하세요. 몰디브·발리·하와이·유럽 등 인기 신혼여행지 1:1 상담과 허니문 특가, 박람회 계약 혜택을 반하나투어에서 만나보세요.`;
 }
 
 // Photo for a region's Event markup: the hero uploaded from the admin, if any.
@@ -106,6 +126,8 @@ export function homeJsonLd() {
                 '@type': 'WebSite',
                 '@id': `${SITE_URL}/#website`,
                 name: SITE_NAME,
+                alternateName: ['반하나투어 허니문 박람회', 'BANHANATOUR HONEYMOON FAIR'],
+                description: HOME_SEO.description,
                 url: SITE_URL,
                 inLanguage: 'ko-KR',
                 publisher: { '@id': `${SITE_URL}/#organization` },
@@ -163,8 +185,8 @@ export function fairEvent(
     if (!dates || isPlaceholder(location.placeName)) return null;
     return {
         '@type': 'Event',
-        name: `${label} 허니문 박람회`,
-        alternateName: [`${label}허니문박람회`, `${label} 신혼여행 박람회`],
+        name: `${label} 허니문박람회`,
+        alternateName: [`${label} 허니문 박람회`, `${label} 신혼여행박람회`],
         description: regionDescription(region, content),
         url,
         ...dates,
@@ -205,7 +227,7 @@ export function regionJsonLd(
             '@type': 'BreadcrumbList',
             itemListElement: [
                 { '@type': 'ListItem', position: 1, name: SITE_NAME, item: SITE_URL },
-                { '@type': 'ListItem', position: 2, name: `${label} 허니문 박람회`, item: `${SITE_URL}${regionPath(region)}` },
+                { '@type': 'ListItem', position: 2, name: `${label} 허니문박람회`, item: `${SITE_URL}${regionPath(region)}` },
             ],
         },
         ...(event ? [event] : []),

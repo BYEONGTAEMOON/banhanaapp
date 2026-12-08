@@ -14,3 +14,6 @@ export const isRegion = (v: unknown): v is RegionId => REGIONS.some((r) => r.id 
 export const regionInfo = (id: RegionId) => REGIONS.find((r) => r.id === id)!;
 
 export const regionPath = (id: RegionId) => `/${id}`;
+
+// "대구·울산·포항": the region list used in titles and copy, so adding a region updates them.
+export const REGION_LABELS = REGIONS.map((r) => r.label).join('·');
