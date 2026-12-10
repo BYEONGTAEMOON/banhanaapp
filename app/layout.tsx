@@ -21,7 +21,8 @@ export const metadata: Metadata = {
                 '15ce7085dda37415e1b840d405fa0e4e840102fc',
                 'de2c1ca39ab7134de43918804473a3cc964aa4c0',
             ],
-            'facebook-domain-verification': 'rm209f2v0nab67d7oq379mejtduxdt',
+            // Both Meta Business domain verifications; drop one only after it is removed there.
+            'facebook-domain-verification': ['rzflmqqoytw7jce7p71z82z250m6n3', 'rm209f2v0nab67d7oq379mejtduxdt'],
         },
     },
 };
