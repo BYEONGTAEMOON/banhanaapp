@@ -3,6 +3,7 @@ export const REGIONS = [
     { id: 'daegu', label: '대구', en: 'DAEGU' },
     { id: 'ulsan', label: '울산', en: 'ULSAN' },
     { id: 'pohang', label: '포항', en: 'POHANG' },
+    { id: 'busan', label: '부산', en: 'BUSAN' },
 ] as const;
 
 export type RegionId = (typeof REGIONS)[number]['id'];
@@ -15,5 +16,5 @@ export const regionInfo = (id: RegionId) => REGIONS.find((r) => r.id === id)!;
 
 export const regionPath = (id: RegionId) => `/${id}`;
 
-// "대구·울산·포항": the region list used in titles and copy, so adding a region updates them.
+// "대구·울산·포항·부산": the region list used in titles and copy, so adding a region updates them.
 export const REGION_LABELS = REGIONS.map((r) => r.label).join('·');
